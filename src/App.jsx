@@ -1,6 +1,139 @@
 import { useState, useEffect } from 'react';
 import './index.css';
 
+const LOGOS = {
+  parent: '/logos/square-medtech.png',
+  medtrust: '/logos/square-medtrust.png',
+  advisory: '/logos/square-advisory.png',
+  journal: '/logos/jismt.png',
+  greatsquare: '/logos/great-square.png',
+  edutrust: '/logos/square-edutrust.png',
+};
+
+/* Automatically Trims Transparent Padding Around Logo PNGs */
+function AutoTrimmedLogo({ src, alt, className = '' }) {
+  const [trimmedSrc, setTrimmedSrc] = useState(src);
+
+  useEffect(() => {
+    const img = new Image();
+    img.src = src;
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+
+        const data = ctx.getImageData(0, 0, w, h).data;
+        let minX = w, minY = h, maxX = 0, maxY = 0;
+        let found = false;
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const alpha = data[(y * w + x) * 4 + 3];
+            if (alpha > 12) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+              found = true;
+            }
+          }
+        }
+
+        if (found && maxX > minX && maxY > minY) {
+          const trimW = maxX - minX + 1;
+          const trimH = maxY - minY + 1;
+          const out = document.createElement('canvas');
+          out.width = trimW;
+          out.height = trimH;
+          out.getContext('2d').drawImage(canvas, minX, minY, trimW, trimH, 0, 0, trimW, trimH);
+          setTrimmedSrc(out.toDataURL('image/png'));
+        }
+      } catch {
+        setTrimmedSrc(src);
+      }
+    };
+  }, [src]);
+
+  return <img src={trimmedSrc} alt={alt} className={className} />;
+}
+
+/* Converts Dark Navy Text to Pure White While Keeping the Original Red/Burgundy '+' Emblem */
+function WhiteParentLogo({ className = '' }) {
+  const logoPath = LOGOS.parent;
+  const [processedSrc, setProcessedSrc] = useState(logoPath);
+
+  useEffect(() => {
+    const img = new Image();
+    img.src = logoPath;
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+
+        let minX = w, minY = h, maxX = 0, maxY = 0;
+        let found = false;
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 4;
+            const r = d[i];
+            const g = d[i + 1];
+            const b = d[i + 2];
+            const a = d[i + 3];
+
+            if (a > 12) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+              found = true;
+            }
+
+            if (a === 0) continue;
+            const isBurgundyAccent = r - g > 35 && r > b;
+            if (!isBurgundyAccent) {
+              d[i] = 255;
+              d[i + 1] = 255;
+              d[i + 2] = 255;
+            }
+          }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+
+        if (found && maxX > minX && maxY > minY) {
+          const trimW = maxX - minX + 1;
+          const trimH = maxY - minY + 1;
+          const out = document.createElement('canvas');
+          out.width = trimW;
+          out.height = trimH;
+          out.getContext('2d').drawImage(canvas, minX, minY, trimW, trimH, 0, 0, trimW, trimH);
+          setProcessedSrc(out.toDataURL('image/png'));
+        } else {
+          setProcessedSrc(canvas.toDataURL('image/png'));
+        }
+      } catch {
+        setProcessedSrc(logoPath);
+      }
+    };
+  }, [logoPath]);
+
+  return <img src={processedSrc} alt="SQUARE MEDTECH" className={className} />;
+}
+
 const slides = [
   {
     kicker: 'PARENT HOLDING & MEDTECH INNOVATION GROUP',
@@ -32,9 +165,9 @@ const divisions = [
   {
     num: '01',
     id: 'medtrust',
-    code: 'MT',
     name: 'SQUARE MEDTRUST',
-    sub: 'PRECISION IN EVERY STEP OF CARE',
+    logo: LOGOS.medtrust,
+    isWideLogo: false,
     color: '#7c3aed',
     img: 'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=700&q=80',
     bullets: [
@@ -46,9 +179,9 @@ const divisions = [
   {
     num: '02',
     id: 'advisory',
-    code: 'SA',
     name: 'SQUARE ADVISORY',
-    sub: 'PRECISION IN EVERY GUIDANCE',
+    logo: LOGOS.advisory,
+    isWideLogo: false,
     color: '#0d59d1',
     img: 'https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=700&q=80',
     bullets: [
@@ -60,9 +193,9 @@ const divisions = [
   {
     num: '03',
     id: 'journal',
-    code: 'JM',
     name: 'JNLSMT JOURNAL',
-    sub: 'ISSN 2789-1234 • OPEN SCIENCE',
+    logo: LOGOS.journal,
+    isWideLogo: true,
     color: '#0284c7',
     img: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=700&q=80',
     bullets: [
@@ -74,9 +207,9 @@ const divisions = [
   {
     num: '04',
     id: 'greatsquare',
-    code: 'GS',
     name: 'GREAT SQUARE',
-    sub: 'CERTIFIED MEDTECH SUPPLY',
+    logo: LOGOS.greatsquare,
+    isWideLogo: false,
     color: '#d97706',
     img: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=700&q=80',
     bullets: [
@@ -88,9 +221,9 @@ const divisions = [
   {
     num: '05',
     id: 'edutrust',
-    code: 'ET',
     name: 'SQUARE EDUTRUST',
-    sub: 'PRECISION IN EVERY AMBITION',
+    logo: LOGOS.edutrust,
+    isWideLogo: false,
     color: '#059669',
     img: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=700&q=80',
     bullets: [
@@ -99,6 +232,15 @@ const divisions = [
       'Cross-border institutional partnerships',
     ],
   },
+];
+
+const officialWebsites = [
+  { label: 'www.squaremedtech.com', url: 'https://www.squaremedtech.com' },
+  { label: 'www.squaremedtrust.com', url: 'https://www.squaremedtrust.com' },
+  { label: 'www.squareadvisory.com', url: 'https://www.squareadvisory.com' },
+  { label: 'www.jnlsmt.org', url: 'https://www.jnlsmt.org' },
+  { label: 'www.squareedutrust.com', url: 'https://www.squareedutrust.com' },
+  { label: 'www.greatsquare.com', url: 'https://www.greatsquare.com' },
 ];
 
 export default function App() {
@@ -116,15 +258,11 @@ export default function App() {
 
   return (
     <>
-      {/* Navbar */}
+      {/* Top Navbar */}
       <header className={`ug-header ${scrolled ? 'scrolled' : ''}`}>
         <div className="container ug-nav-wrap">
           <a href="#" className="ug-brand">
-            <div className="ug-logo-box"><span>+</span></div>
-            <div>
-              <strong className="ug-brand-title">SQUARE MEDTECH</strong>
-              <span className="ug-brand-sub">PRECISION IN EVERY PULSE</span>
-            </div>
+            <WhiteParentLogo className="nav-brand-logo" />
           </a>
 
           <nav className="ug-nav">
@@ -197,22 +335,22 @@ export default function App() {
           <div className="about-side">
             <span className="follow-label">CONNECT WITH GROUP</span>
             <div className="social-rings">
+              <a href="https://www.facebook.com/profile.php?id=61580150999977" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a>
+              <a href="https://www.youtube.com/@SQUAREMEDTRUST" target="_blank" rel="noopener noreferrer" aria-label="YouTube">&#9654;</a>
               <a href="#" aria-label="LinkedIn">in</a>
-              <a href="#" aria-label="Facebook">f</a>
-              <a href="#" aria-label="X">X</a>
-              <a href="https://jnlsmt.org" target="_blank" rel="noopener noreferrer" aria-label="Journal">J</a>
+              <a href="https://www.jnlsmt.org" target="_blank" rel="noopener noreferrer" aria-label="Journal">J</a>
             </div>
             <div className="hub-mini-note">
-              <strong>GLOBAL HEADQUARTERS</strong>
-              <span>Shenzhen, Guangdong, China</span>
-              <strong style={{ marginTop: '12px' }}>REGIONAL HUB</strong>
-              <span>Dhaka, Bangladesh</span>
+              <strong>CHINA HEADQUARTERS</strong>
+              <span>Bao&apos;an, Shenzhen, Guangdong (518000)</span>
+              <strong style={{ marginTop: '12px' }}>DHAKA REGIONAL OFFICE</strong>
+              <span>Medona Tower, Mohakhali C/A, Dhaka-1213</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Our Divisions Grid */}
+      {/* OUR DIVISIONS & SUBSIDIARIES */}
       <section className="ug-divisions" id="divisions">
         <div className="container-wide">
           <div className="div-header">
@@ -229,12 +367,12 @@ export default function App() {
                   <span className="div-num">{div.num}</span>
                 </div>
                 <div className="div-body">
-                  <div className="wing-logo-row">
-                    <div className="wing-emblem">{div.code}</div>
-                    <div>
-                      <h3>{div.name}</h3>
-                      <span>{div.sub}</span>
-                    </div>
+                  <div className="wing-logo-box">
+                    <AutoTrimmedLogo
+                      src={div.logo}
+                      alt={div.name}
+                      className={`wing-logo-img ${div.isWideLogo ? 'wide-logo' : ''}`}
+                    />
                   </div>
                   <ul className="wing-bullets">
                     {div.bullets.map((b, i) => <li key={i}>{b}</li>)}
@@ -255,9 +393,10 @@ export default function App() {
             <div className="spot-float-tag"><span>DIVISION 01</span><strong>Patients &amp; Physicians</strong></div>
           </div>
           <div className="spot-content">
-            <div className="spot-header-badge"><span className="spot-icon">MT</span><span>DIVISION 01 &bull; INTERNATIONAL PATIENT CARE &amp; DOCTORS TRAINING</span></div>
-            <h2>SQUARE MEDTRUST</h2>
-            <p className="spot-motto">PRECISION IN EVERY STEP OF CARE</p>
+            <div className="spot-logo-header">
+              <AutoTrimmedLogo src={LOGOS.medtrust} alt="Square MedTrust Logo" className="spot-brand-logo" />
+              <span className="spot-div-tag">DIVISION 01 &bull; PATIENT CARE &amp; DOCTORS TRAINING</span>
+            </div>
             <p className="spot-desc">
               <strong>Square MedTrust</strong> serves both international patients seeking specialized overseas medical treatment and physicians advancing their clinical expertise. We connect patients directly with leading specialist hospitals abroad while organizing structured clinical fellowships and hands-on training programs for doctors.
             </p>
@@ -266,7 +405,7 @@ export default function App() {
               <div className="pillar-item"><strong>For Medical Professionals</strong><span>International doctors training, clinical observation fellowships, and specialist surgical &amp; diagnostic workshops.</span></div>
             </div>
             <div className="spot-actions">
-              <a href="#" className="btn-wing-visit">Visit Square MedTrust Website ↗</a>
+              <a href="https://www.squaremedtrust.com" target="_blank" rel="noopener noreferrer" className="btn-wing-visit">Visit squaremedtrust.com ↗</a>
               <span className="spot-hint">Explore patient pathways &amp; doctor training programs</span>
             </div>
           </div>
@@ -281,9 +420,10 @@ export default function App() {
             <div className="spot-float-tag"><span>DIVISION 02</span><strong>R&amp;D &amp; Regulatory CRO</strong></div>
           </div>
           <div className="spot-content">
-            <div className="spot-header-badge"><span className="spot-icon">SA</span><span>DIVISION 02 &bull; PROFESSIONAL R&amp;D &amp; REGULATORY ADVISORY</span></div>
-            <h2>SQUARE ADVISORY</h2>
-            <p className="spot-motto">PRECISION IN EVERY GUIDANCE</p>
+            <div className="spot-logo-header">
+              <AutoTrimmedLogo src={LOGOS.advisory} alt="Square Advisory Logo" className="spot-brand-logo" />
+              <span className="spot-div-tag">DIVISION 02 &bull; R&amp;D &amp; REGULATORY ADVISORY</span>
+            </div>
             <p className="spot-desc">
               <strong>Square Advisory</strong> acts as a specialized Contract Research Organization (CRO) and regulatory consultancy for medical device, SaMD, and biotech innovators—guiding products from early clinical validation to global market authorization.
             </p>
@@ -292,7 +432,7 @@ export default function App() {
               <div className="pillar-item"><strong>Global Regulatory Submissions</strong><span>Quality Management Systems (QMS), technical files, and regulatory strategy for EU MDR, US FDA, and China NMPA.</span></div>
             </div>
             <div className="spot-actions">
-              <a href="#" className="btn-wing-visit">Visit Square Advisory Website ↗</a>
+              <a href="https://www.squareadvisory.com" target="_blank" rel="noopener noreferrer" className="btn-wing-visit">Visit squareadvisory.com ↗</a>
               <span className="spot-hint">Access CRO &amp; regulatory consulting services</span>
             </div>
           </div>
@@ -307,18 +447,19 @@ export default function App() {
             <div className="spot-float-tag"><span>DIVISION 03</span><strong>ISSN 2789-1234</strong></div>
           </div>
           <div className="spot-content">
-            <div className="spot-header-badge"><span className="spot-icon">JM</span><span>DIVISION 03 &bull; INTERNATIONAL PEER-REVIEWED JOURNAL</span></div>
-            <h2>JOURNAL OF INTERNATIONAL SQUARE MEDTECH</h2>
-            <p className="spot-motto">PRECISION IN EVERY DISCOVERY</p>
+            <div className="spot-logo-header">
+              <AutoTrimmedLogo src={LOGOS.journal} alt="JNLSMT Journal Logo" className="spot-brand-logo wide-spot-logo" />
+              <span className="spot-div-tag">DIVISION 03 &bull; PEER-REVIEWED OPEN JOURNAL</span>
+            </div>
             <p className="spot-desc">
-              The <strong>Journal of International Square MedTech (JNLSMT)</strong> is our group's open-access scientific publishing wing—dedicated to disseminating high-impact clinical studies, biomedical engineering breakthroughs, and translational healthcare research worldwide.
+              The <strong>Journal of International Square MedTech (JNLSMT)</strong> is our group&apos;s open-access scientific publishing wing—dedicated to disseminating high-impact clinical studies, biomedical engineering breakthroughs, and translational healthcare research worldwide.
             </p>
             <div className="spot-pillars">
               <div className="pillar-item"><strong>Rigorous Peer Review</strong><span>Double-blind editorial evaluation across Endocrinology, Immunology, Oncology, Biomedical Engineering, and Clinical Sciences.</span></div>
               <div className="pillar-item"><strong>Global Research Network</strong><span>Supported by an international editorial board and 380+ contributing authors across academic and clinical institutions.</span></div>
             </div>
             <div className="spot-actions">
-              <a href="https://jnlsmt.org" target="_blank" rel="noopener noreferrer" className="btn-wing-visit">Visit Journal Portal (jnlsmt.org) ↗</a>
+              <a href="https://www.jnlsmt.org" target="_blank" rel="noopener noreferrer" className="btn-wing-visit">Visit jnlsmt.org ↗</a>
               <span className="spot-hint">Read open-access articles or submit a manuscript</span>
             </div>
           </div>
@@ -333,18 +474,19 @@ export default function App() {
             <div className="spot-float-tag"><span>DIVISION 04</span><strong>MedTech Supply Chain</strong></div>
           </div>
           <div className="spot-content">
-            <div className="spot-header-badge"><span className="spot-icon">GS</span><span>DIVISION 04 &bull; MEDICAL PRODUCT SOURCING &amp; EQUIPMENT</span></div>
-            <h2>GREAT SQUARE</h2>
-            <p className="spot-motto">CERTIFIED MEDTECH SUPPLY &amp; PROCUREMENT</p>
+            <div className="spot-logo-header">
+              <AutoTrimmedLogo src={LOGOS.greatsquare} alt="Great Square Logo" className="spot-brand-logo" />
+              <span className="spot-div-tag">DIVISION 04 &bull; MEDICAL SOURCING &amp; EQUIPMENT</span>
+            </div>
             <p className="spot-desc">
-              Leveraging our headquarters in Shenzhen—China's foremost medical device manufacturing hub—<strong>Great Square</strong> connects hospitals, diagnostic centers, and healthcare distributors with verified, quality-certified medical equipment.
+              Leveraging our headquarters in Shenzhen—China&apos;s foremost medical device manufacturing hub—<strong>Great Square</strong> connects hospitals, diagnostic centers, and healthcare distributors with verified, quality-certified medical equipment.
             </p>
             <div className="spot-pillars">
               <div className="pillar-item"><strong>Direct Manufacturer Verification</strong><span>On-site factory audits, technical compliance screening, and direct sourcing without intermediary markups.</span></div>
               <div className="pillar-item"><strong>Hospital &amp; Diagnostic Equipment</strong><span>End-to-end procurement and international logistics for imaging systems, clinical instruments, and medical consumables.</span></div>
             </div>
             <div className="spot-actions">
-              <a href="#" className="btn-wing-visit">Visit Great Square Website ↗</a>
+              <a href="https://www.greatsquare.com" target="_blank" rel="noopener noreferrer" className="btn-wing-visit">Visit greatsquare.com ↗</a>
               <span className="spot-hint">Explore medical equipment catalog &amp; sourcing</span>
             </div>
           </div>
@@ -359,9 +501,10 @@ export default function App() {
             <div className="spot-float-tag"><span>DIVISION 05</span><strong>Global Academic Pathways</strong></div>
           </div>
           <div className="spot-content">
-            <div className="spot-header-badge"><span className="spot-icon">ET</span><span>DIVISION 05 &bull; INTERNATIONAL EDUCATION CONSULTATION</span></div>
-            <h2>SQUARE EDUTRUST</h2>
-            <p className="spot-motto">PRECISION IN EVERY AMBITION</p>
+            <div className="spot-logo-header">
+              <AutoTrimmedLogo src={LOGOS.edutrust} alt="Square EduTrust Logo" className="spot-brand-logo" />
+              <span className="spot-div-tag">DIVISION 05 &bull; INTERNATIONAL EDUCATION CONSULTATION</span>
+            </div>
             <p className="spot-desc">
               <strong>Square EduTrust</strong> empowers aspiring medical students, researchers, and healthcare graduates to access top international universities—bridging academic institutions across Asia and global education destinations.
             </p>
@@ -370,14 +513,14 @@ export default function App() {
               <div className="pillar-item"><strong>Institutional Academic Mobility</strong><span>Facilitating cross-border university collaborations, exchange programs, and pre-departure support.</span></div>
             </div>
             <div className="spot-actions">
-              <a href="#" className="btn-wing-visit">Visit Square EduTrust Website ↗</a>
+              <a href="https://www.squareedutrust.com" target="_blank" rel="noopener noreferrer" className="btn-wing-visit">Visit squareedutrust.com ↗</a>
               <span className="spot-hint">Explore study abroad &amp; scholarship consultation</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Leaflet-Style Footer */}
+      {/* Elegant Footer with "Our 5 Divisions" + All Office & Official Website Info */}
       <footer className="leaflet-footer" id="contact">
         <div className="container">
           <div className="lf-top-strip">
@@ -387,24 +530,31 @@ export default function App() {
             </div>
             <div className="lf-cta-group">
               <a href="#divisions" className="btn-royal">Explore All 5 Divisions</a>
-              <a href="mailto:info@squaremedtech.com" className="btn-glass-white">info@squaremedtech.com</a>
+              <a href="mailto:product@squaremedtech.com" className="btn-glass-white">product@squaremedtech.com</a>
             </div>
           </div>
 
-          <div className="lf-main-grid">
+          <div className="lf-main-grid-4">
+            {/* Column 1: Parent Logo, Legal Name & Social */}
             <div>
-              <div className="ug-brand" style={{ marginBottom: '14px' }}>
-                <div className="ug-logo-box"><span>+</span></div>
-                <div>
-                  <strong className="ug-brand-title">SQUARE MEDTECH</strong>
-                  <span className="ug-brand-sub">PRECISION IN EVERY PULSE</span>
-                </div>
-              </div>
+              <WhiteParentLogo className="footer-brand-logo" />
+              <p className="lf-company-legal">SQUARE MEDICAL TECHNOLOGY (SHENZHEN) CO., LTD</p>
               <p className="lf-about-text">
-                Parent holding organization governing five specialized enterprises across patient care, regulatory R&amp;D, scientific publishing, medical supply, and international education.
+                Advancing medical technology, clinical research, and trusted international patient care between China and Bangladesh.
               </p>
+              <div className="lf-follow-row">
+                <a href="https://www.facebook.com/profile.php?id=61580150999977" target="_blank" rel="noopener noreferrer" className="lf-social-pill">
+                  <span className="s-badge fb">f</span>
+                  <span>Square MedTech</span>
+                </a>
+                <a href="https://www.youtube.com/@SQUAREMEDTRUST" target="_blank" rel="noopener noreferrer" className="lf-social-pill">
+                  <span className="s-badge yt">&#9654;</span>
+                  <span>@SQUAREMEDTECH</span>
+                </a>
+              </div>
             </div>
 
+            {/* Column 2: OUR 5 DIVISIONS */}
             <div>
               <h4>Our 5 Divisions</h4>
               <ul className="lf-links">
@@ -419,23 +569,52 @@ export default function App() {
               </ul>
             </div>
 
+            {/* Column 3: Official Websites */}
             <div>
-              <h4>Global Offices</h4>
-              <div className="lf-address">
-                <strong>China Headquarters (Shenzhen)</strong>
-                <p>436, Building D, No. 48 Gaofu Center, Gonghe Industrial Road, Xixiang Street, Bao'an District, Shenzhen (518000)</p>
-                <span>+86 19811976744</span>
-              </div>
-              <div className="lf-address" style={{ marginTop: '12px' }}>
-                <strong>Regional Hub (Dhaka, Bangladesh)</strong>
-                <p>Regional Coordination Center for Patient Pathways, Physician Training &amp; Education Advisory.</p>
-              </div>
+              <h4>Official Websites</h4>
+              <ul className="lf-links">
+                {officialWebsites.map((site) => (
+                  <li key={site.label}>
+                    <a href={site.url} target="_blank" rel="noopener noreferrer">
+                      <span className="globe-dot">&#127760;</span>
+                      {site.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Column 4: Our Offices */}
+            <div>
+              <h4>Our Offices</h4>
+              <ul className="lf-contact-list">
+                <li>
+                  <span className="lf-ico">&#9742;</span>
+                  <a href="tel:+8619811976744">+86 19811976744</a>
+                </li>
+                <li>
+                  <span className="lf-ico">&#9993;</span>
+                  <a href="mailto:product@squaremedtech.com">product@squaremedtech.com</a>
+                </li>
+                <li>
+                  <span className="lf-ico">&#9906;</span>
+                  <span>
+                    <strong>China:</strong> 436, Building D, No. 48 Gaofu Center, Gonghe Industrial Road, Bao&apos;an, Shenzhen, Guangdong, China. ZIP Code: 518000.
+                  </span>
+                </li>
+                <li>
+                  <span className="lf-ico">&#9906;</span>
+                  <span>
+                    <strong>Dhaka:</strong> Room No: 4, Level 11, Medona Tower, 28 Mohakhali C/A, Dhaka, Bangladesh, Postal Code: 1213.
+                  </span>
+                </li>
+              </ul>
             </div>
           </div>
 
           <div className="lf-bottom-bar">
-            <span>&copy; 2026 Square Medical Technology (Shenzhen) Co., Ltd. All Rights Reserved.</span>
-            <span>Parent Holding Portal &bull; React + Vite</span>
+            <span>Copyright &copy; Square MedTech | All Rights Reserved</span>
+            <span>Parent Holding Portal</span>
           </div>
         </div>
       </footer>
