@@ -165,7 +165,7 @@ const CONTACT_LABELS = {
 export default function App() {
   const [scrolled, setScrolled] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const [manualSelect, setManualSelect] = useState(false);
   const [lang, setLang] = useState('en');
   const [langOpen, setLangOpen] = useState(false);
 
@@ -222,15 +222,29 @@ const goHomeAndScroll = (sectionId = '') => {
   }, []);
 
   useEffect(() => {
-    if (isPaused) return;
-    const timer = setInterval(() => {
+    const delay = manualSelect ? 6000 : 3000;
+    const timer = setTimeout(() => {
+      setManualSelect(false);
       setCurrentSlide((prev) => (prev + 1) % SLIDE_META.length);
-    }, 6500);
-    return () => clearInterval(timer);
-  }, [isPaused]);
+    }, delay);
 
-  const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % SLIDE_META.length);
-  const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + SLIDE_META.length) % SLIDE_META.length);
+    return () => clearTimeout(timer);
+  }, [currentSlide, manualSelect]);
+
+  const nextSlide = () => {
+    setManualSelect(true);
+    setCurrentSlide((prev) => (prev + 1) % SLIDE_META.length);
+  };
+
+  const prevSlide = () => {
+    setManualSelect(true);
+    setCurrentSlide((prev) => (prev - 1 + SLIDE_META.length) % SLIDE_META.length);
+  };
+
+  const goToSlide = (idx) => {
+    setManualSelect(true);
+    setCurrentSlide(idx);
+  };
 
   return (
     <div dir={activeLangObj.dir}>
@@ -389,8 +403,7 @@ const goHomeAndScroll = (sectionId = '') => {
     {/* Hero Slider */}
       <section
         className="ug-hero"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
+        
       >
         <div className="hero-slides">
           {SLIDE_META.map((meta, idx) => {
@@ -403,14 +416,32 @@ const goHomeAndScroll = (sectionId = '') => {
                   backgroundImage: `linear-gradient(90deg, rgba(5,17,36,0.91) 0%, rgba(7,26,56,0.65) 55%, rgba(5,17,36,0.34) 100%), url('${meta.img}')`,
                 }}
               >
-                <div className="container slide-content">
-                  <span className="slide-kicker">{s.kicker}</span>
-                  <h1>{s.title}</h1>
-                  <p>{s.desc}</p>
-                  <a href={meta.btnLink} className="slide-link" style={{ background: meta.accent }}>
-                    {s.btnText}
-                  </a>
-                </div>
+                <div
+  className="container slide-content"
+  style={{
+    maxWidth: '100%',
+    width: '100%',
+    marginLeft: 0,
+    marginRight: 0,
+    paddingLeft: activeLangObj.dir === 'rtl' ? '24px' : '5%',
+    paddingRight: activeLangObj.dir === 'rtl' ? '5%' : '24px',
+  }}
+>
+  <span className="slide-kicker">{s.kicker}</span>
+  <h1
+    style={{
+      fontSize: 'clamp(28px, 3.6vw, 44px)',
+      lineHeight: 1.15,
+      maxWidth: '640px',
+    }}
+  >
+    {s.title}
+  </h1>
+  <p style={{ maxWidth: '580px' }}>{s.desc}</p>
+  <a href={meta.btnLink} className="slide-link" style={{ background: meta.accent }}>
+    {s.btnText}
+  </a>
+</div>
               </div>
             );
           })}
@@ -424,7 +455,7 @@ const goHomeAndScroll = (sectionId = '') => {
                 type="button"
                 className={`hero-tab-btn ${idx === currentSlide ? 'active' : ''}`}
                 style={{ '--tab-accent': meta.accent }}
-                onClick={() => setCurrentSlide(idx)}
+                onClick={() => goToSlide(idx)}
               >
                 <span className="tab-bar"></span>
                 <span className="tab-text">{t.slides[idx].shortLabel}</span>
