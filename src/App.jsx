@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
+import { LANGUAGES, TRANSLATIONS } from './translations';
+import DivisionPage from './DivisionPage';
 import './index.css';
-
 const LOGOS = {
   parent: '/logos/square-medtech.png',
   medtrust: '/logos/square-medtrust.png',
@@ -10,8 +11,7 @@ const LOGOS = {
   edutrust: '/logos/square-edutrust.png',
 };
 
-/* Automatically Trims Transparent Padding Around Logo PNGs */
-function AutoTrimmedLogo({ src, alt, className = '' }) {
+function AutoTrimmedLogo({ src, alt, className = '', style = {} }) {
   const [trimmedSrc, setTrimmedSrc] = useState(src);
 
   useEffect(() => {
@@ -33,8 +33,13 @@ function AutoTrimmedLogo({ src, alt, className = '' }) {
 
         for (let y = 0; y < h; y++) {
           for (let x = 0; x < w; x++) {
-            const alpha = data[(y * w + x) * 4 + 3];
-            if (alpha > 12) {
+            const idx = (y * w + x) * 4;
+            const r = data[idx];
+            const g = data[idx + 1];
+            const b = data[idx + 2];
+            const a = data[idx + 3];
+            const isNearWhite = r > 245 && g > 245 && b > 245;
+            if (a > 80 && !isNearWhite) {
               if (x < minX) minX = x;
               if (x > maxX) maxX = x;
               if (y < minY) minY = y;
@@ -59,10 +64,9 @@ function AutoTrimmedLogo({ src, alt, className = '' }) {
     };
   }, [src]);
 
-  return <img src={trimmedSrc} alt={alt} className={className} />;
+  return <img src={trimmedSrc} alt={alt} className={className} style={style} />;
 }
 
-/* Converts Dark Navy Text to Pure White While Keeping the Original Red/Burgundy '+' Emblem */
 function WhiteParentLogo({ className = '' }) {
   const logoPath = LOGOS.parent;
   const [processedSrc, setProcessedSrc] = useState(logoPath);
@@ -89,31 +93,22 @@ function WhiteParentLogo({ className = '' }) {
         for (let y = 0; y < h; y++) {
           for (let x = 0; x < w; x++) {
             const i = (y * w + x) * 4;
-            const r = d[i];
-            const g = d[i + 1];
-            const b = d[i + 2];
-            const a = d[i + 3];
-
-            if (a > 12) {
+            const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
+            if (a > 40) {
               if (x < minX) minX = x;
               if (x > maxX) maxX = x;
               if (y < minY) minY = y;
               if (y > maxY) maxY = y;
               found = true;
             }
-
             if (a === 0) continue;
-            const isBurgundyAccent = r - g > 35 && r > b;
-            if (!isBurgundyAccent) {
-              d[i] = 255;
-              d[i + 1] = 255;
-              d[i + 2] = 255;
+            if (!(r - g > 35 && r > b)) {
+              d[i] = 255; d[i + 1] = 255; d[i + 2] = 255;
             }
           }
         }
 
         ctx.putImageData(imgData, 0, 0);
-
         if (found && maxX > minX && maxY > minY) {
           const trimW = maxX - minX + 1;
           const trimH = maxY - minY + 1;
@@ -134,118 +129,91 @@ function WhiteParentLogo({ className = '' }) {
   return <img src={processedSrc} alt="SQUARE MEDTECH" className={className} />;
 }
 
-const slides = [
-  {
-    kicker: 'PARENT HOLDING & MEDTECH INNOVATION GROUP',
-    title: 'UNIFYING FIVE HEALTHCARE VENTURES UNDER ONE VISION',
-    desc: 'Governing an integrated ecosystem across cross-border clinical care, medical device R&D, peer-reviewed publishing, certified equipment supply, and global education.',
-    btnText: 'Explore Our 5 Divisions →',
-    btnLink: '#divisions',
-    img: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1800&q=85',
-  },
-  {
-    kicker: 'SHENZHEN HQ • DHAKA REGIONAL HUB',
-    title: 'BRIDGING CLINICAL EXCELLENCE & GLOBAL MEDTECH',
-    desc: 'Founded by specialist physicians and biomedical engineers to connect international patients, hospitals, researchers, and medical innovators.',
-    btnText: 'Discover Square MedTech →',
-    btnLink: '#about',
-    img: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1800&q=85',
-  },
-  {
-    kicker: 'OPEN SCIENCE • REGULATORY COMPLIANCE',
-    title: 'ADVANCING EVIDENCE-BASED MEDICAL DISCOVERY',
-    desc: 'Supporting global clinical trials (ISO 14155) and open-access scientific publishing with 380+ contributing researchers worldwide.',
-    btnText: 'Explore Research Wing →',
-    btnLink: '#journal',
-    img: 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=1800&q=85',
-  },
+const SLIDE_META = [
+  { btnLink: '#divisions', accent: '#0d59d1', img: '/image/hero-group.jpg' },
+  { btnLink: '#medtrust', accent: '#7c3aed', img: '/image/hero-medtrust.jpg' },
+  { btnLink: '#advisory', accent: '#0d59d1', img: '/image/hero-advisory.jpg' },
+  { btnLink: '#journal', accent: '#0284c7', img: '/image/hero-journal.jpg' },
+  { btnLink: '#greatsquare', accent: '#d97706', img: '/image/hero-greatsquare.jpg' },
+  { btnLink: '#edutrust', accent: '#059669', img: '/image/hero-edutrust.jpg' },
 ];
 
-const divisions = [
-  {
-    num: '01',
-    id: 'medtrust',
-    name: 'SQUARE MEDTRUST',
-    logo: LOGOS.medtrust,
-    isWideLogo: false,
-    color: '#7c3aed',
-    img: 'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=700&q=80',
-    bullets: [
-      'International patient care & overseas treatment',
-      'Multi-specialist second opinions in 7 days',
-      'International doctors fellowship & training',
-    ],
-  },
-  {
-    num: '02',
-    id: 'advisory',
-    name: 'SQUARE ADVISORY',
-    logo: LOGOS.advisory,
-    isWideLogo: false,
-    color: '#0d59d1',
-    img: 'https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=700&q=80',
-    bullets: [
-      'MedTech & Biotech clinical trials (ISO 14155)',
-      'EU MDR, US FDA & China NMPA compliance',
-      'QMS implementation & technical writing',
-    ],
-  },
-  {
-    num: '03',
-    id: 'journal',
-    name: 'JNLSMT JOURNAL',
-    logo: LOGOS.journal,
-    isWideLogo: true,
-    color: '#0284c7',
-    img: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=700&q=80',
-    bullets: [
-      'Double-blind peer-reviewed medical journal',
-      '380+ contributing global researchers',
-      'Open-access clinical & engineering papers',
-    ],
-  },
-  {
-    num: '04',
-    id: 'greatsquare',
-    name: 'GREAT SQUARE',
-    logo: LOGOS.greatsquare,
-    isWideLogo: false,
-    color: '#d97706',
-    img: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=700&q=80',
-    bullets: [
-      'Direct sourcing from Shenzhen manufacturers',
-      'Diagnostic imaging & hospital equipment',
-      'Strict quality & regulatory verification',
-    ],
-  },
-  {
-    num: '05',
-    id: 'edutrust',
-    name: 'SQUARE EDUTRUST',
-    logo: LOGOS.edutrust,
-    isWideLogo: false,
-    color: '#059669',
-    img: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=700&q=80',
-    bullets: [
-      'International medical university admissions',
-      'Scholarship & academic mobility advisory',
-      'Cross-border institutional partnerships',
-    ],
-  },
+const DIVISION_META = [
+  { num: '01', id: 'medtrust', name: 'SQUARE MEDTRUST', logo: LOGOS.medtrust, color: '#7c3aed', cardImg: '/image/card-medtrust.jpg', spotImg: '/image/spot-medtrust.jpg', url: 'https://www.squaremedtrust.com' },
+  { num: '02', id: 'advisory', name: 'SQUARE ADVISORY', logo: LOGOS.advisory, color: '#0d59d1', cardImg: '/image/card-advisory.jpg', spotImg: '/image/spot-advisory.jpg', url: 'https://www.squareadvisory.org' },
+  { num: '03', id: 'journal', name: 'JNLSMT JOURNAL', logo: LOGOS.journal, color: '#0284c7', cardImg: '/image/card-journal.jpg', spotImg: '/image/spot-journal.jpg', url: 'https://www.jnlsmt.org' },
+  { num: '04', id: 'greatsquare', name: 'GREAT SQUARE', logo: LOGOS.greatsquare, color: '#d97706', cardImg: '/image/card-greatsquare.jpg', spotImg: '/image/spot-greatsquare.jpg', url: 'https://www.greatsquaremed.com' },
+  { num: '05', id: 'edutrust', name: 'SQUARE EDUTRUST', logo: LOGOS.edutrust, color: '#059669', cardImg: '/image/card-edutrust.jpg', spotImg: '/image/spot-edutrust.jpg', url: 'https://www.squareedutrust.com' },
 ];
 
 const officialWebsites = [
   { label: 'www.squaremedtech.com', url: 'https://www.squaremedtech.com' },
   { label: 'www.squaremedtrust.com', url: 'https://www.squaremedtrust.com' },
-  { label: 'www.squareadvisory.com', url: 'https://www.squareadvisory.com' },
+  { label: 'www.squareadvisory.org', url: 'https://www.squareadvisory.org' },
   { label: 'www.jnlsmt.org', url: 'https://www.jnlsmt.org' },
   { label: 'www.squareedutrust.com', url: 'https://www.squareedutrust.com' },
-  { label: 'www.greatsquare.com', url: 'https://www.greatsquare.com' },
+  { label: 'www.greatsquare.com', url: 'https://www.greatsquaremed.com' },
 ];
-
+const CONTACT_LABELS = {
+  en: { phone: 'PHONE / WHATSAPP', email: 'EMAIL' },
+  bn: { phone: 'ফোন / হোয়াটসঅ্যাপ', email: 'ইমেইল' },
+  zh: { phone: '电话 / WHATSAPP', email: '电子邮箱' },
+  ru: { phone: 'ТЕЛЕФОН / WHATSAPP', email: 'ЭЛ. ПОЧТА' },
+  ar: { phone: 'الهاتف / واتساب', email: 'البريد الإلكتروني' },
+  fr: { phone: 'TÉLÉPHONE / WHATSAPP', email: 'E-MAIL' },
+};
 export default function App() {
   const [scrolled, setScrolled] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [lang, setLang] = useState('en');
+  const [langOpen, setLangOpen] = useState(false);
+
+  const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
+  const activeLangObj = LANGUAGES.find((l) => l.code === lang) || LANGUAGES[0];
+const VALID_PAGES = ['medtrust', 'advisory', 'journal', 'greatsquare', 'edutrust'];
+
+const getPageFromHash = () => {
+  const hash = window.location.hash.replace('#/', '').replace('#', '').trim();
+  return VALID_PAGES.includes(hash) && window.location.hash.startsWith('#/') ? hash : null;
+};
+
+// App() এর ভেতরে:
+const [activePage, setActivePage] = useState(getPageFromHash);
+
+useEffect(() => {
+  const onHashChange = () => {
+    setActivePage(getPageFromHash());
+    if (window.location.hash.startsWith('#/')) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+  window.addEventListener('hashchange', onHashChange);
+  return () => window.removeEventListener('hashchange', onHashChange);
+}, []);
+
+const openDivisionPage = (pageId) => {
+  window.location.hash = `#/${pageId}`;
+  setActivePage(pageId);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+const goHomeAndScroll = (sectionId = '') => {
+  setActivePage(null);
+  if (sectionId) {
+    window.location.hash = `#${sectionId}`;
+    setTimeout(() => {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+    }, 60);
+  } else {
+    window.location.hash = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+};
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = activeLangObj.dir;
+  }, [lang, activeLangObj.dir]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
@@ -253,60 +221,216 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % slides.length);
-  const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
+  useEffect(() => {
+    if (isPaused) return;
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % SLIDE_META.length);
+    }, 6500);
+    return () => clearInterval(timer);
+  }, [isPaused]);
+
+  const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % SLIDE_META.length);
+  const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + SLIDE_META.length) % SLIDE_META.length);
 
   return (
-    <>
+    <div dir={activeLangObj.dir}>
       {/* Top Navbar */}
-      <header className={`ug-header ${scrolled ? 'scrolled' : ''}`}>
-        <div className="container ug-nav-wrap">
-          <a href="#" className="ug-brand">
-            <WhiteParentLogo className="nav-brand-logo" />
-          </a>
+     <header className={`ug-header ${scrolled ? 'scrolled' : ''}`}>
+  <div className="container ug-nav-wrap">
+    <a
+      href="#"
+      className="ug-brand"
+      onClick={(e) => {
+        e.preventDefault();
+        goHomeAndScroll('');
+      }}
+    >
+      <WhiteParentLogo className="nav-brand-logo" />
+    </a>
 
-          <nav className="ug-nav">
-            <a href="#about">About Group</a>
+          <nav className="ug-nav" style={{ gap: '16px', marginLeft: '20px' }}>
+            <a href="#about" onClick={(e) => { e.preventDefault(); goHomeAndScroll('about'); }}>
+              {t.nav.about}
+            </a>
+
             <div className="ug-drop">
-              <a href="#divisions">Our Divisions <span className="arrow">&#9662;</span></a>
+              <a href="#divisions" onClick={(e) => { e.preventDefault(); goHomeAndScroll('divisions'); }}>
+                {t.nav.divisions} <span className="arrow">&#9662;</span>
+              </a>
               <div className="ug-drop-menu">
-                {divisions.map((d) => (
-                  <a key={d.id} href={`#${d.id}`}>
+                {DIVISION_META.map((d) => (
+                  <a
+                    key={d.id}
+                    href={`#${d.id}`}
+                    onClick={(e) => { e.preventDefault(); goHomeAndScroll(d.id); }}
+                  >
                     <span className="c-dot" style={{ background: d.color }}></span>
                     {d.num}. {d.name}
                   </a>
                 ))}
               </div>
             </div>
-            <a href="#medtrust">MedTrust</a>
-            <a href="#advisory">Advisory</a>
-            <a href="#journal">Journal</a>
-            <a href="#greatsquare">Great Square</a>
-            <a href="#edutrust">EduTrust</a>
-            <a href="#contact">Contact</a>
+
+            <a href="#/medtrust" onClick={(e) => { e.preventDefault(); openDivisionPage('medtrust'); }}>
+              {t.nav.medtrust}
+            </a>
+            <a href="#/advisory" onClick={(e) => { e.preventDefault(); openDivisionPage('advisory'); }}>
+              {t.nav.advisory}
+            </a>
+            <a href="#/journal" onClick={(e) => { e.preventDefault(); openDivisionPage('journal'); }}>
+              {t.nav.journal}
+            </a>
+            <a href="#/greatsquare" onClick={(e) => { e.preventDefault(); openDivisionPage('greatsquare'); }}>
+              {t.nav.greatsquare}
+            </a>
+            <a href="#/edutrust" onClick={(e) => { e.preventDefault(); openDivisionPage('edutrust'); }}>
+              {t.nav.edutrust}
+            </a>
+            <a href="#contact" onClick={(e) => { e.preventDefault(); goHomeAndScroll('contact'); }}>
+              {t.nav.contact}
+            </a>
+
+            {/* Language Switcher */}
+            <div style={{ position: 'relative', flexShrink: 0, marginLeft: '6px' }}>
+              <button
+                type="button"
+                onClick={() => setLangOpen((prev) => !prev)}
+                aria-label="Select Language"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  background: 'rgba(255, 255, 255, 0.12)',
+                  border: '1px solid rgba(255, 255, 255, 0.3)',
+                  color: '#f8fafc',
+                  fontSize: '12.5px',
+                  fontWeight: 600,
+                  padding: '6px 12px',
+                  borderRadius: '6px',
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                  outline: 'none',
+                }}
+              >
+                <span>&#127760;</span>
+                <span>{activeLangObj.label}</span>
+                <span style={{ fontSize: '10px', opacity: 0.85 }}>&#9662;</span>
+              </button>
+
+              {langOpen && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: 'calc(100% + 10px)',
+                    right: activeLangObj.dir === 'rtl' ? 'auto' : 0,
+                    left: activeLangObj.dir === 'rtl' ? 0 : 'auto',
+                    minWidth: '155px',
+                    background: '#ffffff',
+                    borderRadius: '10px',
+                    padding: '6px',
+                    boxShadow: '0 18px 36px rgba(5, 17, 36, 0.32)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '3px',
+                    zIndex: 999,
+                  }}
+                >
+                  {LANGUAGES.map((l) => {
+                    const isActive = lang === l.code;
+                    return (
+                      <button
+                        key={l.code}
+                        type="button"
+                        onClick={() => {
+                          setLang(l.code);
+                          setLangOpen(false);
+                        }}
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          width: '100%',
+                          background: isActive ? '#eef4ff' : 'transparent',
+                          border: 'none',
+                          padding: '8px 12px',
+                          borderRadius: '6px',
+                          color: isActive ? '#0d59d1' : '#071a38',
+                          fontSize: '13px',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          textAlign: 'left',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        <span>{l.name}</span>
+                        <small style={{ color: isActive ? '#0d59d1' : '#64748b', fontSize: '10.5px', fontWeight: 700 }}>
+                          {l.label}
+                        </small>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </nav>
         </div>
       </header>
-
-      {/* Hero Slider */}
-      <section className="ug-hero">
+      {activePage ? (
+        <DivisionPage
+          pageId={activePage}
+          lang={lang}
+          dir={activeLangObj.dir}
+          tFooter={t.footer}
+          logoSrc={LOGOS[activePage]}
+          onBackHome={() => goHomeAndScroll('')}
+        />
+      ) : (
+        <>
+    {/* Hero Slider */}
+      <section
+        className="ug-hero"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+      >
         <div className="hero-slides">
-          {slides.map((s, idx) => (
-            <div
-              key={idx}
-              className={`hero-slide ${idx === currentSlide ? 'active' : ''}`}
-              style={{
-                backgroundImage: `linear-gradient(90deg, rgba(5,17,36,0.88) 0%, rgba(7,26,56,0.55) 55%, rgba(5,17,36,0.28) 100%), url('${s.img}')`,
-              }}
-            >
-              <div className="container slide-content">
-                <span className="slide-kicker">{s.kicker}</span>
-                <h1>{s.title}</h1>
-                <p>{s.desc}</p>
-                <a href={s.btnLink} className="slide-link">{s.btnText}</a>
+          {SLIDE_META.map((meta, idx) => {
+            const s = t.slides[idx];
+            return (
+              <div
+                key={idx}
+                className={`hero-slide ${idx === currentSlide ? 'active' : ''}`}
+                style={{
+                  backgroundImage: `linear-gradient(90deg, rgba(5,17,36,0.91) 0%, rgba(7,26,56,0.65) 55%, rgba(5,17,36,0.34) 100%), url('${meta.img}')`,
+                }}
+              >
+                <div className="container slide-content">
+                  <span className="slide-kicker">{s.kicker}</span>
+                  <h1>{s.title}</h1>
+                  <p>{s.desc}</p>
+                  <a href={meta.btnLink} className="slide-link" style={{ background: meta.accent }}>
+                    {s.btnText}
+                  </a>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
+        </div>
+
+        <div className="container hero-bottom-bar">
+          <div className="hero-slide-tabs" role="tablist" aria-label="Hero Slides">
+            {SLIDE_META.map((meta, idx) => (
+              <button
+                key={idx}
+                type="button"
+                className={`hero-tab-btn ${idx === currentSlide ? 'active' : ''}`}
+                style={{ '--tab-accent': meta.accent }}
+                onClick={() => setCurrentSlide(idx)}
+              >
+                <span className="tab-bar"></span>
+                <span className="tab-text">{t.slides[idx].shortLabel}</span>
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="slider-controls">
@@ -319,32 +443,65 @@ export default function App() {
       <section className="ug-about" id="about">
         <div className="container ug-about-grid">
           <div className="about-narrative">
-            <h2>ONE STRATEGIC PARENT GROUP.<br />FIVE SPECIALIZED ENTERPRISES.</h2>
-            <p>
-              Headquartered in Shenzhen with a regional coordination hub in Dhaka, <strong>Square MedTech</strong> serves as the parent holding organization governing five specialized healthcare and medical technology ventures. Founded by a multidisciplinary board of clinical specialists—spanning Cardiovascular Medicine, Medical Imaging, Orthopedic Surgery, Dentistry—and biomedical engineers, our group unifies clinical precision with global innovation.
-            </p>
-            <p>
-              Rather than operating as a single service desk, Square MedTech empowers five independent portals to serve international patients, hospitals, medical device manufacturers, researchers, and students with dedicated expertise.
-            </p>
+            <h2>{t.about.title1}<br />{t.about.title2}</h2>
+            <p>{t.about.p1}</p>
+            <p>{t.about.p2}</p>
             <a href="#divisions" className="ug-circle-cta">
               <span className="circle-icon">&rarr;</span>
-              <strong>EXPLORE OUR 5 COMPANIES</strong>
+              <strong>{t.about.cta}</strong>
             </a>
           </div>
 
-          <div className="about-side">
-            <span className="follow-label">CONNECT WITH GROUP</span>
-            <div className="social-rings">
+          <div
+            className="about-side"
+            style={{
+              textAlign: activeLangObj.dir === 'rtl' ? 'right' : 'left',
+              paddingLeft: activeLangObj.dir === 'rtl' ? 0 : '32px',
+              paddingRight: activeLangObj.dir === 'rtl' ? '32px' : 0,
+              borderLeft: activeLangObj.dir === 'rtl' ? 'none' : '1px solid #cbd5e1',
+              borderRight: activeLangObj.dir === 'rtl' ? '1px solid #cbd5e1' : 'none',
+            }}
+          >
+            <span className="follow-label">{t.about.connect}</span>
+            <div className="social-rings" style={{ marginBottom: '22px' }}>
               <a href="https://www.facebook.com/profile.php?id=61580150999977" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a>
               <a href="https://www.youtube.com/@SQUAREMEDTRUST" target="_blank" rel="noopener noreferrer" aria-label="YouTube">&#9654;</a>
-              <a href="#" aria-label="LinkedIn">in</a>
+              <a href="#linkedin" onClick={(e) => e.preventDefault()} aria-label="LinkedIn" title="LinkedIn (Coming Soon)">in</a>
               <a href="https://www.jnlsmt.org" target="_blank" rel="noopener noreferrer" aria-label="Journal">J</a>
             </div>
-            <div className="hub-mini-note">
-              <strong>CHINA HEADQUARTERS</strong>
-              <span>Bao&apos;an, Shenzhen, Guangdong (518000)</span>
-              <strong style={{ marginTop: '12px' }}>DHAKA REGIONAL OFFICE</strong>
-              <span>Medona Tower, Mohakhali C/A, Dhaka-1213</span>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13.5px', color: '#334155' }}>
+              <div>
+                <div style={{ fontSize: '11px', fontWeight: 700, color: '#0d59d1', marginBottom: '2px' }}>
+                  PHONE / WHATSAPP
+                </div>
+                <a href="tel:+8619512736464" dir="ltr" style={{ color: '#071a38', fontWeight: 700, textDecoration: 'none' }}>
+                  (+86) 19512736464
+                </a>
+              </div>
+
+              <div>
+                <div style={{ fontSize: '11px', fontWeight: 700, color: '#0d59d1', marginBottom: '2px' }}>
+                  EMAIL
+                </div>
+                <a href="mailto:info@squaremedtech.com" style={{ color: '#071a38', fontWeight: 600, textDecoration: 'none', wordBreak: 'break-all' }}>
+                  info@squaremedtech.com
+                </a>
+              </div>
+
+              <div>
+                <div style={{ fontSize: '11px', fontWeight: 700, color: '#0d59d1', marginBottom: '2px' }}>
+                  {t.footer.chinaLabel}
+                </div>
+                <span style={{ lineHeight: 1.55, display: 'block' }}>{t.footer.chinaFull}</span>
+              </div>
+
+              <div>
+                <div style={{ fontSize: '11px', fontWeight: 700, color: '#0d59d1', marginBottom: '2px' }}>
+                  {t.footer.dhakaLabel}
+                </div>
+                <span style={{ lineHeight: 1.55, display: 'block' }}>{t.footer.dhakaFull}</span>
+              </div>
             </div>
           </div>
         </div>
@@ -354,194 +511,133 @@ export default function App() {
       <section className="ug-divisions" id="divisions">
         <div className="container-wide">
           <div className="div-header">
-            <span className="div-eyebrow">PARENT HOLDING PORTFOLIO</span>
-            <h2>OUR DIVISIONS &amp; SUBSIDIARIES</h2>
-            <p>Five specialized operating companies governed under Square MedTech</p>
+            <span className="div-eyebrow">{t.divisionsHeader.eyebrow}</span>
+            <h2>{t.divisionsHeader.title}</h2>
+            <p>{t.divisionsHeader.subtitle}</p>
           </div>
 
           <div className="divisions-5-grid">
-            {divisions.map((div) => (
-              <article key={div.id} className="div-card" style={{ '--wing-color': div.color }}>
-                <div className="div-img-box">
-                  <img src={div.img} alt={div.name} />
-                  <span className="div-num">{div.num}</span>
-                </div>
-                <div className="div-body">
-                  <div className="wing-logo-box">
-                    <AutoTrimmedLogo
-                      src={div.logo}
-                      alt={div.name}
-                      className={`wing-logo-img ${div.isWideLogo ? 'wide-logo' : ''}`}
-                    />
+            {DIVISION_META.map((div) => {
+              const dt = t.divisions[div.id];
+              return (
+                <article key={div.id} className="div-card" style={{ '--wing-color': div.color }}>
+                  <div className="div-img-box">
+                    <img src={div.cardImg} alt={div.name} />
+                    <span className="div-num">{div.num}</span>
                   </div>
-                  <ul className="wing-bullets">
-                    {div.bullets.map((b, i) => <li key={i}>{b}</li>)}
-                  </ul>
-                  <a href={`#${div.id}`} className="wing-link">View Division Details &darr;</a>
+                  <div className="div-body">
+                    <div
+                      className="wing-logo-box"
+                      style={{
+                        height: '74px',
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: div.id === 'journal' ? '0 2px' : '0 10px',
+                        marginBottom: '16px',
+                        borderBottom: '1px solid #e2e8f0',
+                        boxSizing: 'border-box',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      <AutoTrimmedLogo
+                        src={div.logo}
+                        alt={div.name}
+                        style={{
+                          maxHeight: div.id === 'journal' ? '52px' : div.id === 'greatsquare' ? '20px' : '32px',
+                          maxWidth: div.id === 'journal' ? '100%' : '86%',
+                          width: div.id === 'journal' ? '100%' : 'auto',
+                          height: 'auto',
+                          objectFit: 'contain',
+                          display: 'block',
+                          margin: '0 auto',
+                        }}
+                      />
+                    </div>
+                    <ul className="wing-bullets">
+                      {dt.bullets.map((b, i) => <li key={i}>{b}</li>)}
+                    </ul>
+                    <a href={`#${div.id}`} className="wing-link">{t.divisionsHeader.viewDetails}</a>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 5 Division Spotlight Sections */}
+      {DIVISION_META.map((div, idx) => {
+        const dt = t.divisions[div.id];
+        const isReverse = idx % 2 === 1;
+        return (
+          <section
+            key={div.id}
+            className={`wing-spotlight ${isReverse ? 'bg-tinted' : ''}`}
+            id={div.id}
+            style={{ '--accent': div.color }}
+          >
+            <div className={`container spotlight-grid ${isReverse ? 'reverse' : ''}`}>
+              <div className="spot-visual">
+                <img src={div.spotImg} alt={div.name} />
+                <div className="spot-float-tag">
+                  <span>{div.num}</span>
+                  <strong>{dt.floatTag}</strong>
                 </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 01. Square MedTrust */}
-      <section className="wing-spotlight" id="medtrust" style={{ '--accent': '#7c3aed' }}>
-        <div className="container spotlight-grid">
-          <div className="spot-visual">
-            <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1000&q=85" alt="Square MedTrust" />
-            <div className="spot-float-tag"><span>DIVISION 01</span><strong>Patients &amp; Physicians</strong></div>
-          </div>
-          <div className="spot-content">
-            <div className="spot-logo-header">
-              <AutoTrimmedLogo src={LOGOS.medtrust} alt="Square MedTrust Logo" className="spot-brand-logo" />
-              <span className="spot-div-tag">DIVISION 01 &bull; PATIENT CARE &amp; DOCTORS TRAINING</span>
+              </div>
+              <div className="spot-content">
+                <div className="spot-logo-header">
+                  <AutoTrimmedLogo
+                    src={div.logo}
+                    alt={`${div.name} Logo`}
+                    className={`spot-brand-logo ${div.id === 'journal' ? 'wide-spot-logo' : ''}`}
+                  />
+                  <span className="spot-div-tag">{dt.divTag}</span>
+                </div>
+                <p className="spot-desc">{dt.desc}</p>
+                <div className="spot-pillars">
+                  <div className="pillar-item">
+                    <strong>{dt.p1Title}</strong>
+                    <span>{dt.p1Desc}</span>
+                  </div>
+                  <div className="pillar-item">
+                    <strong>{dt.p2Title}</strong>
+                    <span>{dt.p2Desc}</span>
+                  </div>
+                </div>
+                <div className="spot-actions">
+                  <a href={div.url} target="_blank" rel="noopener noreferrer" className="btn-wing-visit">
+                    {dt.visitBtn}
+                  </a>
+                  <span className="spot-hint">{dt.hint}</span>
+                </div>
+              </div>
             </div>
-            <p className="spot-desc">
-              <strong>Square MedTrust</strong> serves both international patients seeking specialized overseas medical treatment and physicians advancing their clinical expertise. We connect patients directly with leading specialist hospitals abroad while organizing structured clinical fellowships and hands-on training programs for doctors.
-            </p>
-            <div className="spot-pillars">
-              <div className="pillar-item"><strong>For International Patients</strong><span>Cross-border hospital coordination, treatment planning, and multi-specialist written second opinions within 7 days.</span></div>
-              <div className="pillar-item"><strong>For Medical Professionals</strong><span>International doctors training, clinical observation fellowships, and specialist surgical &amp; diagnostic workshops.</span></div>
-            </div>
-            <div className="spot-actions">
-              <a href="https://www.squaremedtrust.com" target="_blank" rel="noopener noreferrer" className="btn-wing-visit">Visit squaremedtrust.com ↗</a>
-              <span className="spot-hint">Explore patient pathways &amp; doctor training programs</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 02. Square Advisory */}
-      <section className="wing-spotlight bg-tinted" id="advisory" style={{ '--accent': '#0d59d1' }}>
-        <div className="container spotlight-grid reverse">
-          <div className="spot-visual">
-            <img src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1000&q=85" alt="Square Advisory" />
-            <div className="spot-float-tag"><span>DIVISION 02</span><strong>R&amp;D &amp; Regulatory CRO</strong></div>
-          </div>
-          <div className="spot-content">
-            <div className="spot-logo-header">
-              <AutoTrimmedLogo src={LOGOS.advisory} alt="Square Advisory Logo" className="spot-brand-logo" />
-              <span className="spot-div-tag">DIVISION 02 &bull; R&amp;D &amp; REGULATORY ADVISORY</span>
-            </div>
-            <p className="spot-desc">
-              <strong>Square Advisory</strong> acts as a specialized Contract Research Organization (CRO) and regulatory consultancy for medical device, SaMD, and biotech innovators—guiding products from early clinical validation to global market authorization.
-            </p>
-            <div className="spot-pillars">
-              <div className="pillar-item"><strong>Clinical Trials &amp; Biostatistics</strong><span>End-to-end clinical investigation management compliant with ISO 14155 and Good Clinical Practice (GCP).</span></div>
-              <div className="pillar-item"><strong>Global Regulatory Submissions</strong><span>Quality Management Systems (QMS), technical files, and regulatory strategy for EU MDR, US FDA, and China NMPA.</span></div>
-            </div>
-            <div className="spot-actions">
-              <a href="https://www.squareadvisory.com" target="_blank" rel="noopener noreferrer" className="btn-wing-visit">Visit squareadvisory.com ↗</a>
-              <span className="spot-hint">Access CRO &amp; regulatory consulting services</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 03. Journal */}
-      <section className="wing-spotlight" id="journal" style={{ '--accent': '#0284c7' }}>
-        <div className="container spotlight-grid">
-          <div className="spot-visual">
-            <img src="https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=1000&q=85" alt="JNLSMT Journal" />
-            <div className="spot-float-tag"><span>DIVISION 03</span><strong>ISSN 2789-1234</strong></div>
-          </div>
-          <div className="spot-content">
-            <div className="spot-logo-header">
-              <AutoTrimmedLogo src={LOGOS.journal} alt="JNLSMT Journal Logo" className="spot-brand-logo wide-spot-logo" />
-              <span className="spot-div-tag">DIVISION 03 &bull; PEER-REVIEWED OPEN JOURNAL</span>
-            </div>
-            <p className="spot-desc">
-              The <strong>Journal of International Square MedTech (JNLSMT)</strong> is our group&apos;s open-access scientific publishing wing—dedicated to disseminating high-impact clinical studies, biomedical engineering breakthroughs, and translational healthcare research worldwide.
-            </p>
-            <div className="spot-pillars">
-              <div className="pillar-item"><strong>Rigorous Peer Review</strong><span>Double-blind editorial evaluation across Endocrinology, Immunology, Oncology, Biomedical Engineering, and Clinical Sciences.</span></div>
-              <div className="pillar-item"><strong>Global Research Network</strong><span>Supported by an international editorial board and 380+ contributing authors across academic and clinical institutions.</span></div>
-            </div>
-            <div className="spot-actions">
-              <a href="https://www.jnlsmt.org" target="_blank" rel="noopener noreferrer" className="btn-wing-visit">Visit jnlsmt.org ↗</a>
-              <span className="spot-hint">Read open-access articles or submit a manuscript</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 04. Great Square */}
-      <section className="wing-spotlight bg-tinted" id="greatsquare" style={{ '--accent': '#d97706' }}>
-        <div className="container spotlight-grid reverse">
-          <div className="spot-visual">
-            <img src="https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=1000&q=85" alt="Great Square" />
-            <div className="spot-float-tag"><span>DIVISION 04</span><strong>MedTech Supply Chain</strong></div>
-          </div>
-          <div className="spot-content">
-            <div className="spot-logo-header">
-              <AutoTrimmedLogo src={LOGOS.greatsquare} alt="Great Square Logo" className="spot-brand-logo" />
-              <span className="spot-div-tag">DIVISION 04 &bull; MEDICAL SOURCING &amp; EQUIPMENT</span>
-            </div>
-            <p className="spot-desc">
-              Leveraging our headquarters in Shenzhen—China&apos;s foremost medical device manufacturing hub—<strong>Great Square</strong> connects hospitals, diagnostic centers, and healthcare distributors with verified, quality-certified medical equipment.
-            </p>
-            <div className="spot-pillars">
-              <div className="pillar-item"><strong>Direct Manufacturer Verification</strong><span>On-site factory audits, technical compliance screening, and direct sourcing without intermediary markups.</span></div>
-              <div className="pillar-item"><strong>Hospital &amp; Diagnostic Equipment</strong><span>End-to-end procurement and international logistics for imaging systems, clinical instruments, and medical consumables.</span></div>
-            </div>
-            <div className="spot-actions">
-              <a href="https://www.greatsquare.com" target="_blank" rel="noopener noreferrer" className="btn-wing-visit">Visit greatsquare.com ↗</a>
-              <span className="spot-hint">Explore medical equipment catalog &amp; sourcing</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 05. Square EduTrust */}
-      <section className="wing-spotlight" id="edutrust" style={{ '--accent': '#059669' }}>
-        <div className="container spotlight-grid">
-          <div className="spot-visual">
-            <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000&q=85" alt="Square EduTrust" />
-            <div className="spot-float-tag"><span>DIVISION 05</span><strong>Global Academic Pathways</strong></div>
-          </div>
-          <div className="spot-content">
-            <div className="spot-logo-header">
-              <AutoTrimmedLogo src={LOGOS.edutrust} alt="Square EduTrust Logo" className="spot-brand-logo" />
-              <span className="spot-div-tag">DIVISION 05 &bull; INTERNATIONAL EDUCATION CONSULTATION</span>
-            </div>
-            <p className="spot-desc">
-              <strong>Square EduTrust</strong> empowers aspiring medical students, researchers, and healthcare graduates to access top international universities—bridging academic institutions across Asia and global education destinations.
-            </p>
-            <div className="spot-pillars">
-              <div className="pillar-item"><strong>Medical &amp; Health Science Admissions</strong><span>Personalized university selection, MBBS/postgraduate application guidance, and scholarship advisory.</span></div>
-              <div className="pillar-item"><strong>Institutional Academic Mobility</strong><span>Facilitating cross-border university collaborations, exchange programs, and pre-departure support.</span></div>
-            </div>
-            <div className="spot-actions">
-              <a href="https://www.squareedutrust.com" target="_blank" rel="noopener noreferrer" className="btn-wing-visit">Visit squareedutrust.com ↗</a>
-              <span className="spot-hint">Explore study abroad &amp; scholarship consultation</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Elegant Footer with "Our 5 Divisions" + All Office & Official Website Info */}
+          </section>
+        );
+      })}
+</>
+      )}
+      {/* Footer */}
       <footer className="leaflet-footer" id="contact">
         <div className="container">
           <div className="lf-top-strip">
             <div>
               <span className="lf-eyebrow">SQUARE MEDICAL TECHNOLOGY (SHENZHEN) CO., LTD</span>
-              <h3>One Parent Hub. Five Specialized Healthcare Ventures.</h3>
+              <h3>{t.footer.ctaTitle}</h3>
             </div>
             <div className="lf-cta-group">
-              <a href="#divisions" className="btn-royal">Explore All 5 Divisions</a>
-              <a href="mailto:product@squaremedtech.com" className="btn-glass-white">product@squaremedtech.com</a>
+              <a href="#divisions" className="btn-royal">{t.footer.exploreBtn}</a>
+              <a href="mailto:info@squaremedtech.com" className="btn-glass-white">info@squaremedtech.com</a>
             </div>
           </div>
 
           <div className="lf-main-grid-4">
-            {/* Column 1: Parent Logo, Legal Name & Social */}
             <div>
               <WhiteParentLogo className="footer-brand-logo" />
               <p className="lf-company-legal">SQUARE MEDICAL TECHNOLOGY (SHENZHEN) CO., LTD</p>
-              <p className="lf-about-text">
-                Advancing medical technology, clinical research, and trusted international patient care between China and Bangladesh.
-              </p>
+              <p className="lf-about-text">{t.footer.aboutText}</p>
               <div className="lf-follow-row">
                 <a href="https://www.facebook.com/profile.php?id=61580150999977" target="_blank" rel="noopener noreferrer" className="lf-social-pill">
                   <span className="s-badge fb">f</span>
@@ -554,11 +650,10 @@ export default function App() {
               </div>
             </div>
 
-            {/* Column 2: OUR 5 DIVISIONS */}
             <div>
-              <h4>Our 5 Divisions</h4>
+              <h4>{t.footer.colDivisions}</h4>
               <ul className="lf-links">
-                {divisions.map((d) => (
+                {DIVISION_META.map((d) => (
                   <li key={d.id}>
                     <a href={`#${d.id}`}>
                       <span className="dot-sm" style={{ background: d.color }}></span>
@@ -569,9 +664,8 @@ export default function App() {
               </ul>
             </div>
 
-            {/* Column 3: Official Websites */}
             <div>
-              <h4>Official Websites</h4>
+              <h4>{t.footer.colWebsites}</h4>
               <ul className="lf-links">
                 {officialWebsites.map((site) => (
                   <li key={site.label}>
@@ -584,40 +678,49 @@ export default function App() {
               </ul>
             </div>
 
-            {/* Column 4: Our Offices */}
             <div>
-              <h4>Our Offices</h4>
+              <h4>{t.footer.colOffices}</h4>
               <ul className="lf-contact-list">
                 <li>
                   <span className="lf-ico">&#9742;</span>
-                  <a href="tel:+8619811976744">+86 19811976744</a>
+                  <a href="tel:+8619512736464" dir="ltr">(+86) 19512736464</a>
                 </li>
                 <li>
                   <span className="lf-ico">&#9993;</span>
-                  <a href="mailto:product@squaremedtech.com">product@squaremedtech.com</a>
+                  <a href="mailto:info@squaremedtech.com">info@squaremedtech.com</a>
                 </li>
                 <li>
                   <span className="lf-ico">&#9906;</span>
-                  <span>
-                    <strong>China:</strong> 436, Building D, No. 48 Gaofu Center, Gonghe Industrial Road, Bao&apos;an, Shenzhen, Guangdong, China. ZIP Code: 518000.
-                  </span>
+                  <span><strong>{t.footer.chinaLabel}</strong> {t.footer.chinaFull}</span>
                 </li>
                 <li>
                   <span className="lf-ico">&#9906;</span>
-                  <span>
-                    <strong>Dhaka:</strong> Room No: 4, Level 11, Medona Tower, 28 Mohakhali C/A, Dhaka, Bangladesh, Postal Code: 1213.
-                  </span>
+                  <span><strong>{t.footer.dhakaLabel}</strong> {t.footer.dhakaFull}</span>
                 </li>
               </ul>
             </div>
           </div>
 
           <div className="lf-bottom-bar">
-            <span>Copyright &copy; Square MedTech | All Rights Reserved</span>
-            <span>Parent Holding Portal</span>
+            <span>{t.footer.copyright}</span>
+            <span>{t.footer.portal}</span>
           </div>
         </div>
       </footer>
-    </>
+
+      {/* Floating WhatsApp Button */}
+      <a
+        href="https://wa.me/8619512736464"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="whatsapp-float"
+        aria-label="Chat on WhatsApp"
+        title={t.waTitle}
+      >
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="#ffffff" aria-hidden="true">
+          <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.264 8.264 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.183 8.183 0 0 1 2.41 5.83c.02 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07s.89 2.4 1.01 2.56c.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.17-.47-.29z" />
+        </svg>
+      </a>
+    </div>
   );
 }

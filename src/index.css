@@ -495,3 +495,50 @@ h1, h2, h3, h4 { font-family: 'Plus Jakarta Sans', sans-serif; }
   .divisions-5-grid, .spot-pillars, .lf-main-grid-4 { grid-template-columns: 1fr; }
   .spot-visual img { height: 280px; }
 }
+/* Keep hero slider arrows clear of the floating WhatsApp button */
+.slider-controls {
+  right: 96px;
+}
+
+/* Standard Floating WhatsApp Button (Bottom Right) */
+.whatsapp-float {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #25d366;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 24px rgba(37, 211, 102, 0.35);
+  z-index: 999;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.whatsapp-float:hover {
+  background: #1ebe5d;
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 14px 30px rgba(37, 211, 102, 0.45);
+}
+
+@media (max-width: 600px) {
+  .slider-controls {
+    right: 84px;
+    bottom: 20px;
+  }
+  .whatsapp-float {
+    width: 50px;
+    height: 50px;
+    bottom: 18px;
+    right: 18px;
+  }
+}
+@media (max-width: 960px) {
+  .div-page-layout {
+    grid-template-columns: 1fr !important;
+  }
+}
