@@ -357,12 +357,7 @@ export default function DivisionPage({ pageId, lang, dir, tFooter, logoSrc, onBa
                 <span style={{ lineHeight: 1.55, display: 'block' }}>{tFooter.chinaFull}</span>
               </div>
 
-              <div>
-                <div style={{ fontSize: '11px', fontWeight: 700, color: accent, marginBottom: '2px' }}>
-                  {tFooter.dhakaLabel}
-                </div>
-                <span style={{ lineHeight: 1.55, display: 'block' }}>{tFooter.dhakaFull}</span>
-              </div>
+              
             </div>
           </aside>
         </div>

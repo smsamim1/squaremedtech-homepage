@@ -469,10 +469,7 @@ export default function App() {
                     <div className="meta-lbl">{t.footer.chinaLabel}</div>
                     <span style={{ lineHeight: 1.55, display: 'block' }}>{t.footer.chinaFull}</span>
                   </div>
-                  <div>
-                    <div className="meta-lbl">{t.footer.dhakaLabel}</div>
-                    <span style={{ lineHeight: 1.55, display: 'block' }}>{t.footer.dhakaFull}</span>
-                  </div>
+                  
                 </div>
               </div>
             </div>
