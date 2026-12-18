@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { LANGUAGES, TRANSLATIONS } from './translations';
 import DivisionPage from './DivisionPage';
 import './index.css';
+
 const LOGOS = {
   parent: '/logos/square-medtech.png',
   medtrust: '/logos/square-medtrust.png',
@@ -154,6 +155,7 @@ const officialWebsites = [
   { label: 'www.squareedutrust.com', url: 'https://www.squareedutrust.com' },
   { label: 'www.greatsquare.com', url: 'https://www.greatsquaremed.com' },
 ];
+
 const CONTACT_LABELS = {
   en: { phone: 'PHONE / WHATSAPP', email: 'EMAIL' },
   bn: { phone: 'ফোন / হোয়াটসঅ্যাপ', email: 'ইমেইল' },
@@ -162,15 +164,7 @@ const CONTACT_LABELS = {
   ar: { phone: 'الهاتف / واتساب', email: 'البريد الإلكتروني' },
   fr: { phone: 'TÉLÉPHONE / WHATSAPP', email: 'E-MAIL' },
 };
-export default function App() {
-  const [scrolled, setScrolled] = useState(false);
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [manualSelect, setManualSelect] = useState(false);
-  const [lang, setLang] = useState('en');
-  const [langOpen, setLangOpen] = useState(false);
 
-  const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
-  const activeLangObj = LANGUAGES.find((l) => l.code === lang) || LANGUAGES[0];
 const VALID_PAGES = ['medtrust', 'advisory', 'journal', 'greatsquare', 'edutrust'];
 
 const getPageFromHash = () => {
@@ -178,38 +172,54 @@ const getPageFromHash = () => {
   return VALID_PAGES.includes(hash) && window.location.hash.startsWith('#/') ? hash : null;
 };
 
-// App() এর ভেতরে:
-const [activePage, setActivePage] = useState(getPageFromHash);
+export default function App() {
+  const [scrolled, setScrolled] = useState(false);
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [manualSelect, setManualSelect] = useState(false);
+  const [lang, setLang] = useState('en');
+  const [langOpen, setLangOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileDivOpen, setMobileDivOpen] = useState(false);
+  const [activePage, setActivePage] = useState(getPageFromHash);
 
-useEffect(() => {
-  const onHashChange = () => {
-    setActivePage(getPageFromHash());
-    if (window.location.hash.startsWith('#/')) {
+  const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
+  const activeLangObj = LANGUAGES.find((l) => l.code === lang) || LANGUAGES[0];
+  const contactLabels = CONTACT_LABELS[lang] || CONTACT_LABELS.en;
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setActivePage(getPageFromHash());
+      if (window.location.hash.startsWith('#/')) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const openDivisionPage = (pageId) => {
+    window.location.hash = `#/${pageId}`;
+    setActivePage(pageId);
+    setMobileMenuOpen(false);
+    setLangOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const goHomeAndScroll = (sectionId = '') => {
+    setActivePage(null);
+    setMobileMenuOpen(false);
+    setLangOpen(false);
+    if (sectionId) {
+      window.location.hash = `#${sectionId}`;
+      setTimeout(() => {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    } else {
+      window.location.hash = '';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
-  window.addEventListener('hashchange', onHashChange);
-  return () => window.removeEventListener('hashchange', onHashChange);
-}, []);
 
-const openDivisionPage = (pageId) => {
-  window.location.hash = `#/${pageId}`;
-  setActivePage(pageId);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-};
-
-const goHomeAndScroll = (sectionId = '') => {
-  setActivePage(null);
-  if (sectionId) {
-    window.location.hash = `#${sectionId}`;
-    setTimeout(() => {
-      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
-    }, 60);
-  } else {
-    window.location.hash = '';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-};
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = activeLangObj.dir;
@@ -227,7 +237,6 @@ const goHomeAndScroll = (sectionId = '') => {
       setManualSelect(false);
       setCurrentSlide((prev) => (prev + 1) % SLIDE_META.length);
     }, delay);
-
     return () => clearTimeout(timer);
   }, [currentSlide, manualSelect]);
 
@@ -235,38 +244,70 @@ const goHomeAndScroll = (sectionId = '') => {
     setManualSelect(true);
     setCurrentSlide((prev) => (prev + 1) % SLIDE_META.length);
   };
-
   const prevSlide = () => {
     setManualSelect(true);
     setCurrentSlide((prev) => (prev - 1 + SLIDE_META.length) % SLIDE_META.length);
   };
-
   const goToSlide = (idx) => {
     setManualSelect(true);
     setCurrentSlide(idx);
   };
 
+  const renderLangSwitcher = () => (
+    <div className="lang-wrap">
+      <button
+        type="button"
+        className="lang-btn"
+        onClick={() => setLangOpen((prev) => !prev)}
+        aria-label="Select Language"
+      >
+        <span>&#127760;</span>
+        <span>{activeLangObj.label}</span>
+        <span style={{ fontSize: '10px', opacity: 0.85 }}>&#9662;</span>
+      </button>
+
+      {langOpen && (
+        <div className="lang-menu">
+          {LANGUAGES.map((l) => (
+            <button
+              key={l.code}
+              type="button"
+              className={`lang-option ${lang === l.code ? 'active' : ''}`}
+              onClick={() => {
+                setLang(l.code);
+                setLangOpen(false);
+              }}
+            >
+              <span>{l.name}</span>
+              <small>{l.label}</small>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <div dir={activeLangObj.dir}>
       {/* Top Navbar */}
-     <header className={`ug-header ${scrolled ? 'scrolled' : ''}`}>
-  <div className="container ug-nav-wrap">
-    <a
-      href="#"
-      className="ug-brand"
-      onClick={(e) => {
-        e.preventDefault();
-        goHomeAndScroll('');
-      }}
-    >
-      <WhiteParentLogo className="nav-brand-logo" />
-    </a>
+      <header className={`ug-header ${scrolled || mobileMenuOpen ? 'scrolled' : ''}`}>
+        <div className="container ug-nav-wrap">
+          <a
+            href="#"
+            className="ug-brand"
+            onClick={(e) => {
+              e.preventDefault();
+              goHomeAndScroll('');
+            }}
+          >
+            <WhiteParentLogo className="nav-brand-logo" />
+          </a>
 
-          <nav className="ug-nav" style={{ gap: '16px', marginLeft: '20px' }}>
+          {/* Desktop Navigation */}
+          <nav className="ug-nav">
             <a href="#about" onClick={(e) => { e.preventDefault(); goHomeAndScroll('about'); }}>
               {t.nav.about}
             </a>
-
             <div className="ug-drop">
               <a href="#divisions" onClick={(e) => { e.preventDefault(); goHomeAndScroll('divisions'); }}>
                 {t.nav.divisions} <span className="arrow">&#9662;</span>
@@ -284,111 +325,55 @@ const goHomeAndScroll = (sectionId = '') => {
                 ))}
               </div>
             </div>
-
-            <a href="#/medtrust" onClick={(e) => { e.preventDefault(); openDivisionPage('medtrust'); }}>
-              {t.nav.medtrust}
-            </a>
-            <a href="#/advisory" onClick={(e) => { e.preventDefault(); openDivisionPage('advisory'); }}>
-              {t.nav.advisory}
-            </a>
-            <a href="#/journal" onClick={(e) => { e.preventDefault(); openDivisionPage('journal'); }}>
-              {t.nav.journal}
-            </a>
-            <a href="#/greatsquare" onClick={(e) => { e.preventDefault(); openDivisionPage('greatsquare'); }}>
-              {t.nav.greatsquare}
-            </a>
-            <a href="#/edutrust" onClick={(e) => { e.preventDefault(); openDivisionPage('edutrust'); }}>
-              {t.nav.edutrust}
-            </a>
-            <a href="#contact" onClick={(e) => { e.preventDefault(); goHomeAndScroll('contact'); }}>
-              {t.nav.contact}
-            </a>
-
-            {/* Language Switcher */}
-            <div style={{ position: 'relative', flexShrink: 0, marginLeft: '6px' }}>
-              <button
-                type="button"
-                onClick={() => setLangOpen((prev) => !prev)}
-                aria-label="Select Language"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  background: 'rgba(255, 255, 255, 0.12)',
-                  border: '1px solid rgba(255, 255, 255, 0.3)',
-                  color: '#f8fafc',
-                  fontSize: '12.5px',
-                  fontWeight: 600,
-                  padding: '6px 12px',
-                  borderRadius: '6px',
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                  outline: 'none',
-                }}
-              >
-                <span>&#127760;</span>
-                <span>{activeLangObj.label}</span>
-                <span style={{ fontSize: '10px', opacity: 0.85 }}>&#9662;</span>
-              </button>
-
-              {langOpen && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: 'calc(100% + 10px)',
-                    right: activeLangObj.dir === 'rtl' ? 'auto' : 0,
-                    left: activeLangObj.dir === 'rtl' ? 0 : 'auto',
-                    minWidth: '155px',
-                    background: '#ffffff',
-                    borderRadius: '10px',
-                    padding: '6px',
-                    boxShadow: '0 18px 36px rgba(5, 17, 36, 0.32)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '3px',
-                    zIndex: 999,
-                  }}
-                >
-                  {LANGUAGES.map((l) => {
-                    const isActive = lang === l.code;
-                    return (
-                      <button
-                        key={l.code}
-                        type="button"
-                        onClick={() => {
-                          setLang(l.code);
-                          setLangOpen(false);
-                        }}
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          width: '100%',
-                          background: isActive ? '#eef4ff' : 'transparent',
-                          border: 'none',
-                          padding: '8px 12px',
-                          borderRadius: '6px',
-                          color: isActive ? '#0d59d1' : '#071a38',
-                          fontSize: '13px',
-                          fontWeight: 600,
-                          cursor: 'pointer',
-                          textAlign: 'left',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        <span>{l.name}</span>
-                        <small style={{ color: isActive ? '#0d59d1' : '#64748b', fontSize: '10.5px', fontWeight: 700 }}>
-                          {l.label}
-                        </small>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+            <a href="#/medtrust" onClick={(e) => { e.preventDefault(); openDivisionPage('medtrust'); }}>{t.nav.medtrust}</a>
+            <a href="#/advisory" onClick={(e) => { e.preventDefault(); openDivisionPage('advisory'); }}>{t.nav.advisory}</a>
+            <a href="#/journal" onClick={(e) => { e.preventDefault(); openDivisionPage('journal'); }}>{t.nav.journal}</a>
+            <a href="#/greatsquare" onClick={(e) => { e.preventDefault(); openDivisionPage('greatsquare'); }}>{t.nav.greatsquare}</a>
+            <a href="#/edutrust" onClick={(e) => { e.preventDefault(); openDivisionPage('edutrust'); }}>{t.nav.edutrust}</a>
+            <a href="#contact" onClick={(e) => { e.preventDefault(); goHomeAndScroll('contact'); }}>{t.nav.contact}</a>
+            {renderLangSwitcher()}
           </nav>
+
+          {/* Mobile Actions (Language + Hamburger) */}
+          <div className="mobile-nav-actions">
+            {renderLangSwitcher()}
+            <button
+              type="button"
+              className="hamburger-btn"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label="Toggle Menu"
+            >
+              {mobileMenuOpen ? '✕' : '☰'}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Drawer Menu */}
+        <div className={`mobile-drawer ${mobileMenuOpen ? 'open' : ''}`}>
+          <a href="#about" onClick={(e) => { e.preventDefault(); goHomeAndScroll('about'); }}>{t.nav.about}</a>
+          <button type="button" className="m-drop-toggle" onClick={() => setMobileDivOpen((prev) => !prev)}>
+            <span>{t.nav.divisions}</span>
+            <span>{mobileDivOpen ? '▴' : '▾'}</span>
+          </button>
+          {mobileDivOpen && (
+            <div className="mobile-sub-links">
+              {DIVISION_META.map((d) => (
+                <a key={d.id} href={`#${d.id}`} onClick={(e) => { e.preventDefault(); goHomeAndScroll(d.id); }}>
+                  <span className="c-dot" style={{ background: d.color }}></span>
+                  {d.num}. {d.name}
+                </a>
+              ))}
+            </div>
+          )}
+          <a href="#/medtrust" onClick={(e) => { e.preventDefault(); openDivisionPage('medtrust'); }}>{t.nav.medtrust}</a>
+          <a href="#/advisory" onClick={(e) => { e.preventDefault(); openDivisionPage('advisory'); }}>{t.nav.advisory}</a>
+          <a href="#/journal" onClick={(e) => { e.preventDefault(); openDivisionPage('journal'); }}>{t.nav.journal}</a>
+          <a href="#/greatsquare" onClick={(e) => { e.preventDefault(); openDivisionPage('greatsquare'); }}>{t.nav.greatsquare}</a>
+          <a href="#/edutrust" onClick={(e) => { e.preventDefault(); openDivisionPage('edutrust'); }}>{t.nav.edutrust}</a>
+          <a href="#contact" onClick={(e) => { e.preventDefault(); goHomeAndScroll('contact'); }}>{t.nav.contact}</a>
         </div>
       </header>
+
       {activePage ? (
         <DivisionPage
           pageId={activePage}
@@ -400,256 +385,212 @@ const goHomeAndScroll = (sectionId = '') => {
         />
       ) : (
         <>
-    {/* Hero Slider */}
-      <section
-        className="ug-hero"
-        
-      >
-        <div className="hero-slides">
-          {SLIDE_META.map((meta, idx) => {
-            const s = t.slides[idx];
-            return (
-              <div
-                key={idx}
-                className={`hero-slide ${idx === currentSlide ? 'active' : ''}`}
-                style={{
-                  backgroundImage: `linear-gradient(90deg, rgba(5,17,36,0.91) 0%, rgba(7,26,56,0.65) 55%, rgba(5,17,36,0.34) 100%), url('${meta.img}')`,
-                }}
-              >
-                <div
-  className="container slide-content"
-  style={{
-    maxWidth: '100%',
-    width: '100%',
-    marginLeft: 0,
-    marginRight: 0,
-    paddingLeft: activeLangObj.dir === 'rtl' ? '24px' : '5%',
-    paddingRight: activeLangObj.dir === 'rtl' ? '5%' : '24px',
-  }}
->
-  <span className="slide-kicker">{s.kicker}</span>
-  <h1
-    style={{
-      fontSize: 'clamp(28px, 3.6vw, 44px)',
-      lineHeight: 1.15,
-      maxWidth: '640px',
-    }}
-  >
-    {s.title}
-  </h1>
-  <p style={{ maxWidth: '580px' }}>{s.desc}</p>
-  <a href={meta.btnLink} className="slide-link" style={{ background: meta.accent }}>
-    {s.btnText}
-  </a>
-</div>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="container hero-bottom-bar">
-          <div className="hero-slide-tabs" role="tablist" aria-label="Hero Slides">
-            {SLIDE_META.map((meta, idx) => (
-              <button
-                key={idx}
-                type="button"
-                className={`hero-tab-btn ${idx === currentSlide ? 'active' : ''}`}
-                style={{ '--tab-accent': meta.accent }}
-                onClick={() => goToSlide(idx)}
-              >
-                <span className="tab-bar"></span>
-                <span className="tab-text">{t.slides[idx].shortLabel}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="slider-controls">
-          <button id="prevSlide" onClick={prevSlide} aria-label="Previous Slide">&larr;</button>
-          <button id="nextSlide" onClick={nextSlide} aria-label="Next Slide">&rarr;</button>
-        </div>
-      </section>
-
-      {/* About Section */}
-      <section className="ug-about" id="about">
-        <div className="container ug-about-grid">
-          <div className="about-narrative">
-            <h2>{t.about.title1}<br />{t.about.title2}</h2>
-            <p>{t.about.p1}</p>
-            <p>{t.about.p2}</p>
-            <a href="#divisions" className="ug-circle-cta">
-              <span className="circle-icon">&rarr;</span>
-              <strong>{t.about.cta}</strong>
-            </a>
-          </div>
-
-          <div
-            className="about-side"
-            style={{
-              textAlign: activeLangObj.dir === 'rtl' ? 'right' : 'left',
-              paddingLeft: activeLangObj.dir === 'rtl' ? 0 : '32px',
-              paddingRight: activeLangObj.dir === 'rtl' ? '32px' : 0,
-              borderLeft: activeLangObj.dir === 'rtl' ? 'none' : '1px solid #cbd5e1',
-              borderRight: activeLangObj.dir === 'rtl' ? '1px solid #cbd5e1' : 'none',
-            }}
-          >
-            <span className="follow-label">{t.about.connect}</span>
-            <div className="social-rings" style={{ marginBottom: '22px' }}>
-              <a href="https://www.facebook.com/profile.php?id=61580150999977" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a>
-              <a href="https://www.youtube.com/@SQUAREMEDTRUST" target="_blank" rel="noopener noreferrer" aria-label="YouTube">&#9654;</a>
-              <a href="#linkedin" onClick={(e) => e.preventDefault()} aria-label="LinkedIn" title="LinkedIn (Coming Soon)">in</a>
-              <a href="https://www.jnlsmt.org" target="_blank" rel="noopener noreferrer" aria-label="Journal">J</a>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13.5px', color: '#334155' }}>
-              <div>
-                <div style={{ fontSize: '11px', fontWeight: 700, color: '#0d59d1', marginBottom: '2px' }}>
-                  PHONE / WHATSAPP
-                </div>
-                <a href="tel:+8619512736464" dir="ltr" style={{ color: '#071a38', fontWeight: 700, textDecoration: 'none' }}>
-                  (+86) 19512736464
-                </a>
-              </div>
-
-              <div>
-                <div style={{ fontSize: '11px', fontWeight: 700, color: '#0d59d1', marginBottom: '2px' }}>
-                  EMAIL
-                </div>
-                <a href="mailto:info@squaremedtech.com" style={{ color: '#071a38', fontWeight: 600, textDecoration: 'none', wordBreak: 'break-all' }}>
-                  info@squaremedtech.com
-                </a>
-              </div>
-
-              <div>
-                <div style={{ fontSize: '11px', fontWeight: 700, color: '#0d59d1', marginBottom: '2px' }}>
-                  {t.footer.chinaLabel}
-                </div>
-                <span style={{ lineHeight: 1.55, display: 'block' }}>{t.footer.chinaFull}</span>
-              </div>
-
-              <div>
-                <div style={{ fontSize: '11px', fontWeight: 700, color: '#0d59d1', marginBottom: '2px' }}>
-                  {t.footer.dhakaLabel}
-                </div>
-                <span style={{ lineHeight: 1.55, display: 'block' }}>{t.footer.dhakaFull}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* OUR DIVISIONS & SUBSIDIARIES */}
-      <section className="ug-divisions" id="divisions">
-        <div className="container-wide">
-          <div className="div-header">
-            <span className="div-eyebrow">{t.divisionsHeader.eyebrow}</span>
-            <h2>{t.divisionsHeader.title}</h2>
-            <p>{t.divisionsHeader.subtitle}</p>
-          </div>
-
-          <div className="divisions-5-grid">
-            {DIVISION_META.map((div) => {
-              const dt = t.divisions[div.id];
-              return (
-                <article key={div.id} className="div-card" style={{ '--wing-color': div.color }}>
-                  <div className="div-img-box">
-                    <img src={div.cardImg} alt={div.name} />
-                    <span className="div-num">{div.num}</span>
-                  </div>
-                  <div className="div-body">
-                    <div
-                      className="wing-logo-box"
-                      style={{
-                        height: '74px',
-                        width: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        padding: div.id === 'journal' ? '0 2px' : '0 10px',
-                        marginBottom: '16px',
-                        borderBottom: '1px solid #e2e8f0',
-                        boxSizing: 'border-box',
-                        overflow: 'hidden',
-                      }}
-                    >
-                      <AutoTrimmedLogo
-                        src={div.logo}
-                        alt={div.name}
-                        style={{
-                          maxHeight: div.id === 'journal' ? '52px' : div.id === 'greatsquare' ? '20px' : '32px',
-                          maxWidth: div.id === 'journal' ? '100%' : '86%',
-                          width: div.id === 'journal' ? '100%' : 'auto',
-                          height: 'auto',
-                          objectFit: 'contain',
-                          display: 'block',
-                          margin: '0 auto',
-                        }}
-                      />
+          {/* Hero Slider */}
+          <section className="ug-hero">
+            <div className="hero-slides">
+              {SLIDE_META.map((meta, idx) => {
+                const s = t.slides[idx];
+                return (
+                  <div
+                    key={idx}
+                    className={`hero-slide ${idx === currentSlide ? 'active' : ''}`}
+                    style={{
+                      backgroundImage: `linear-gradient(90deg, rgba(5,17,36,0.91) 0%, rgba(7,26,56,0.65) 55%, rgba(5,17,36,0.34) 100%), url('${meta.img}')`,
+                    }}
+                  >
+                    <div className="container slide-content">
+                      <span className="slide-kicker">{s.kicker}</span>
+                      <h1>{s.title}</h1>
+                      <p>{s.desc}</p>
+                      <a href={meta.btnLink} className="slide-link" style={{ background: meta.accent }}>
+                        {s.btnText}
+                      </a>
                     </div>
-                    <ul className="wing-bullets">
-                      {dt.bullets.map((b, i) => <li key={i}>{b}</li>)}
-                    </ul>
-                    <a href={`#${div.id}`} className="wing-link">{t.divisionsHeader.viewDetails}</a>
                   </div>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+                );
+              })}
+            </div>
 
-      {/* 5 Division Spotlight Sections */}
-      {DIVISION_META.map((div, idx) => {
-        const dt = t.divisions[div.id];
-        const isReverse = idx % 2 === 1;
-        return (
-          <section
-            key={div.id}
-            className={`wing-spotlight ${isReverse ? 'bg-tinted' : ''}`}
-            id={div.id}
-            style={{ '--accent': div.color }}
-          >
-            <div className={`container spotlight-grid ${isReverse ? 'reverse' : ''}`}>
-              <div className="spot-visual">
-                <img src={div.spotImg} alt={div.name} />
-                <div className="spot-float-tag">
-                  <span>{div.num}</span>
-                  <strong>{dt.floatTag}</strong>
-                </div>
+            <div className="container hero-bottom-bar">
+              <div className="hero-slide-tabs" role="tablist" aria-label="Hero Slides">
+                {SLIDE_META.map((meta, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    className={`hero-tab-btn ${idx === currentSlide ? 'active' : ''}`}
+                    style={{ '--tab-accent': meta.accent }}
+                    onClick={() => goToSlide(idx)}
+                  >
+                    <span className="tab-bar"></span>
+                    <span className="tab-text">{t.slides[idx].shortLabel}</span>
+                  </button>
+                ))}
               </div>
-              <div className="spot-content">
-                <div className="spot-logo-header">
-                  <AutoTrimmedLogo
-                    src={div.logo}
-                    alt={`${div.name} Logo`}
-                    className={`spot-brand-logo ${div.id === 'journal' ? 'wide-spot-logo' : ''}`}
-                  />
-                  <span className="spot-div-tag">{dt.divTag}</span>
+            </div>
+
+            <div className="slider-controls">
+              <button id="prevSlide" onClick={prevSlide} aria-label="Previous Slide">&larr;</button>
+              <button id="nextSlide" onClick={nextSlide} aria-label="Next Slide">&rarr;</button>
+            </div>
+          </section>
+
+          {/* About Section */}
+          <section className="ug-about" id="about">
+            <div className="container ug-about-grid">
+              <div className="about-narrative">
+                <h2>{t.about.title1}<br />{t.about.title2}</h2>
+                <p>{t.about.p1}</p>
+                <p>{t.about.p2}</p>
+                <a href="#divisions" className="ug-circle-cta">
+                  <span className="circle-icon">&rarr;</span>
+                  <strong>{t.about.cta}</strong>
+                </a>
+              </div>
+
+              <div className="about-side">
+                <span className="follow-label">{t.about.connect}</span>
+                <div className="social-rings">
+                  <a href="https://www.facebook.com/profile.php?id=61580150999977" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a>
+                  <a href="https://www.youtube.com/@SQUAREMEDTRUST" target="_blank" rel="noopener noreferrer" aria-label="YouTube">&#9654;</a>
+                  <a href="#linkedin" onClick={(e) => e.preventDefault()} aria-label="LinkedIn" title="LinkedIn (Coming Soon)">in</a>
+                  <a href="https://www.jnlsmt.org" target="_blank" rel="noopener noreferrer" aria-label="Journal">J</a>
                 </div>
-                <p className="spot-desc">{dt.desc}</p>
-                <div className="spot-pillars">
-                  <div className="pillar-item">
-                    <strong>{dt.p1Title}</strong>
-                    <span>{dt.p1Desc}</span>
+
+                <div className="about-contact-meta">
+                  <div>
+                    <div className="meta-lbl">{contactLabels.phone}</div>
+                    <a href="tel:+8619512736464" dir="ltr">(+86) 19512736464</a>
                   </div>
-                  <div className="pillar-item">
-                    <strong>{dt.p2Title}</strong>
-                    <span>{dt.p2Desc}</span>
+                  <div>
+                    <div className="meta-lbl">{contactLabels.email}</div>
+                    <a href="mailto:info@squaremedtech.com">info@squaremedtech.com</a>
                   </div>
-                </div>
-                <div className="spot-actions">
-                  <a href={div.url} target="_blank" rel="noopener noreferrer" className="btn-wing-visit">
-                    {dt.visitBtn}
-                  </a>
-                  <span className="spot-hint">{dt.hint}</span>
+                  <div>
+                    <div className="meta-lbl">{t.footer.chinaLabel}</div>
+                    <span style={{ lineHeight: 1.55, display: 'block' }}>{t.footer.chinaFull}</span>
+                  </div>
+                  <div>
+                    <div className="meta-lbl">{t.footer.dhakaLabel}</div>
+                    <span style={{ lineHeight: 1.55, display: 'block' }}>{t.footer.dhakaFull}</span>
+                  </div>
                 </div>
               </div>
             </div>
           </section>
-        );
-      })}
-</>
+
+          {/* OUR DIVISIONS & SUBSIDIARIES */}
+          <section className="ug-divisions" id="divisions">
+            <div className="container-wide">
+              <div className="div-header">
+                <span className="div-eyebrow">{t.divisionsHeader.eyebrow}</span>
+                <h2>{t.divisionsHeader.title}</h2>
+                <p>{t.divisionsHeader.subtitle}</p>
+              </div>
+
+              <div className="divisions-5-grid">
+                {DIVISION_META.map((div) => {
+                  const dt = t.divisions[div.id];
+                  return (
+                    <article key={div.id} className="div-card" style={{ '--wing-color': div.color }}>
+                      <div className="div-img-box">
+                        <img src={div.cardImg} alt={div.name} />
+                        <span className="div-num">{div.num}</span>
+                      </div>
+                      <div className="div-body">
+                        <div
+                          className="wing-logo-box"
+                          style={{
+                            height: '74px',
+                            width: '100%',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            padding: div.id === 'journal' ? '0 2px' : '0 10px',
+                            marginBottom: '16px',
+                            borderBottom: '1px solid #e2e8f0',
+                            boxSizing: 'border-box',
+                            overflow: 'hidden',
+                          }}
+                        >
+                          <AutoTrimmedLogo
+                            src={div.logo}
+                            alt={div.name}
+                            style={{
+                              maxHeight: div.id === 'journal' ? '52px' : div.id === 'greatsquare' ? '20px' : '32px',
+                              maxWidth: div.id === 'journal' ? '100%' : '86%',
+                              width: div.id === 'journal' ? '100%' : 'auto',
+                              height: 'auto',
+                              objectFit: 'contain',
+                              display: 'block',
+                              margin: '0 auto',
+                            }}
+                          />
+                        </div>
+                        <ul className="wing-bullets">
+                          {dt.bullets.map((b, i) => <li key={i}>{b}</li>)}
+                        </ul>
+                        <a href={`#${div.id}`} className="wing-link">{t.divisionsHeader.viewDetails}</a>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+
+          {/* 5 Division Spotlight Sections */}
+          {DIVISION_META.map((div, idx) => {
+            const dt = t.divisions[div.id];
+            const isReverse = idx % 2 === 1;
+            return (
+              <section
+                key={div.id}
+                className={`wing-spotlight ${isReverse ? 'bg-tinted' : ''}`}
+                id={div.id}
+                style={{ '--accent': div.color }}
+              >
+                <div className={`container spotlight-grid ${isReverse ? 'reverse' : ''}`}>
+                  <div className="spot-visual">
+                    <img src={div.spotImg} alt={div.name} />
+                    <div className="spot-float-tag">
+                      <span>{div.num}</span>
+                      <strong>{dt.floatTag}</strong>
+                    </div>
+                  </div>
+                  <div className="spot-content">
+                    <div className="spot-logo-header">
+                      <AutoTrimmedLogo
+                        src={div.logo}
+                        alt={`${div.name} Logo`}
+                        className={`spot-brand-logo ${div.id === 'journal' ? 'wide-spot-logo' : ''}`}
+                      />
+                      <span className="spot-div-tag">{dt.divTag}</span>
+                    </div>
+                    <p className="spot-desc">{dt.desc}</p>
+                    <div className="spot-pillars">
+                      <div className="pillar-item">
+                        <strong>{dt.p1Title}</strong>
+                        <span>{dt.p1Desc}</span>
+                      </div>
+                      <div className="pillar-item">
+                        <strong>{dt.p2Title}</strong>
+                        <span>{dt.p2Desc}</span>
+                      </div>
+                    </div>
+                    <div className="spot-actions">
+                      <a href={div.url} target="_blank" rel="noopener noreferrer" className="btn-wing-visit">
+                        {dt.visitBtn}
+                      </a>
+                      <span className="spot-hint">{dt.hint}</span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            );
+          })}
+        </>
       )}
+
       {/* Footer */}
       <footer className="leaflet-footer" id="contact">
         <div className="container">
@@ -659,7 +600,7 @@ const goHomeAndScroll = (sectionId = '') => {
               <h3>{t.footer.ctaTitle}</h3>
             </div>
             <div className="lf-cta-group">
-              <a href="#divisions" className="btn-royal">{t.footer.exploreBtn}</a>
+              <a href="#divisions" onClick={(e) => { e.preventDefault(); goHomeAndScroll('divisions'); }} className="btn-royal">{t.footer.exploreBtn}</a>
               <a href="mailto:info@squaremedtech.com" className="btn-glass-white">info@squaremedtech.com</a>
             </div>
           </div>
@@ -686,7 +627,7 @@ const goHomeAndScroll = (sectionId = '') => {
               <ul className="lf-links">
                 {DIVISION_META.map((d) => (
                   <li key={d.id}>
-                    <a href={`#${d.id}`}>
+                    <a href={`#${d.id}`} onClick={(e) => { e.preventDefault(); goHomeAndScroll(d.id); }}>
                       <span className="dot-sm" style={{ background: d.color }}></span>
                       {d.num}. {d.name}
                     </a>
