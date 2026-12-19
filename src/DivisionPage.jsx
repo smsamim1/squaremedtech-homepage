@@ -343,12 +343,7 @@ export default function DivisionPage({ pageId, lang, dir, tFooter, logoSrc, onBa
                 </a>
               </div>
 
-              <div>
-                <div style={{ fontSize: '11px', fontWeight: 700, color: accent, marginBottom: '2px' }}>
-                  {labels.hours}
-                </div>
-                <span>{content.officeHours}</span>
-              </div>
+              
 
               <div>
                 <div style={{ fontSize: '11px', fontWeight: 700, color: accent, marginBottom: '2px' }}>

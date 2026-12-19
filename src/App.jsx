@@ -68,7 +68,7 @@ function AutoTrimmedLogo({ src, alt, className = '', style = {} }) {
   return <img src={trimmedSrc} alt={alt} className={className} style={style} />;
 }
 
-function WhiteParentLogo({ className = '' }) {
+function WhiteParentLogo({ className = '', style = {} }) {
   const logoPath = LOGOS.parent;
   const [processedSrc, setProcessedSrc] = useState(logoPath);
 
@@ -127,7 +127,7 @@ function WhiteParentLogo({ className = '' }) {
     };
   }, [logoPath]);
 
-  return <img src={processedSrc} alt="SQUARE MEDTECH" className={className} />;
+  return <img src={processedSrc} alt="SQUARE MEDTECH" className={className} style={style} />;
 }
 
 const SLIDE_META = [
@@ -153,7 +153,7 @@ const officialWebsites = [
   { label: 'www.squareadvisory.org', url: 'https://www.squareadvisory.org' },
   { label: 'www.jnlsmt.org', url: 'https://www.jnlsmt.org' },
   { label: 'www.squareedutrust.com', url: 'https://www.squareedutrust.com' },
-  { label: 'www.greatsquare.com', url: 'https://www.greatsquaremed.com' },
+  { label: 'www.greatsquaremed.com', url: 'https://www.greatsquaremed.com' },
 ];
 
 const CONTACT_LABELS = {
@@ -559,7 +559,7 @@ export default function App() {
                       <AutoTrimmedLogo
                         src={div.logo}
                         alt={`${div.name} Logo`}
-                        className={`spot-brand-logo ${div.id === 'journal' ? 'wide-spot-logo' : ''}`}
+                        className={`spot-brand-logo spot-logo-${div.id}`}
                       />
                       <span className="spot-div-tag">{dt.divTag}</span>
                     </div>

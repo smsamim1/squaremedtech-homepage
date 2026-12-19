@@ -343,9 +343,16 @@ h1, h2, h3, h4 { font-family: 'Plus Jakarta Sans', sans-serif; }
 .ug-about-grid { display: grid; grid-template-columns: 1.45fr 0.75fr; gap: 56px; align-items: start; }
 
 .about-narrative h2 {
-  font-size: clamp(24px, 3.2vw, 36px);
-  font-weight: 600; line-height: 1.28; letter-spacing: 0.01em;
-  color: var(--navy-900); margin-bottom: 22px;
+  font-size: clamp(1.5rem, 2.8vw, 2.35rem);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+@media (max-width: 768px) {
+  .about-narrative h2 {
+    font-size: 1.45rem;
+    line-height: 1.28;
+  }
 }
 .about-narrative p { font-size: 15px; line-height: 1.8; color: var(--slate-600); margin-bottom: 16px; }
 
@@ -466,9 +473,47 @@ h1, h2, h3, h4 { font-family: 'Plus Jakarta Sans', sans-serif; }
 .spot-float-tag span { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.14em; color: #93c5fd; }
 .spot-float-tag strong { font-size: 13.5px; font-weight: 700; }
 
-.spot-logo-header { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 18px; }
-.spot-brand-logo { height: 38px !important; width: auto !important; max-width: 210px !important; object-fit: contain; display: block; }
-.spot-brand-logo.wide-spot-logo { height: 40px !important; width: auto !important; max-width: 260px !important; }
+.spot-logo-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.spot-brand-logo {
+  height: auto !important;
+  width: auto !important;
+  max-width: 100% !important;
+  object-fit: contain;
+  display: block;
+}
+
+/* প্রতিটি লোগোর আলাদা সাইজ (Great Square আগের মতোই রাখা হয়েছে) */
+.spot-logo-medtrust {
+  width: 280px !important;
+  max-width: 100% !important;
+}
+
+.spot-logo-advisory {
+  width: 280px !important;
+  max-width: 100% !important;
+}
+
+.spot-logo-journal {
+  width: 470px !important;
+  max-width: 100% !important;
+}
+
+.spot-logo-greatsquare {
+  height: 38px !important;
+  max-width: 210px !important;
+}
+
+.spot-logo-edutrust {
+  width: 280px !important;
+  max-width: 100% !important;
+}
 .spot-div-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: var(--accent); }
 .spot-desc { font-size: 15px; line-height: 1.75; color: var(--slate-600); margin-bottom: 24px; }
 
@@ -640,4 +685,162 @@ h1, h2, h3, h4 { font-family: 'Plus Jakarta Sans', sans-serif; }
   .lf-bottom-bar { flex-direction: column; text-align: center; }
 
   .whatsapp-float { width: 50px; height: 50px; bottom: 18px; right: 18px; }
+}
+/* ডেস্কটপে লোগো বড় রাখা (ন্যাভবারের উচ্চতা না বাড়িয়ে) */
+.nav-brand-logo {
+  transform: scale(1.35);
+  transform-origin: left center;
+  display: block;
+}
+
+[dir="rtl"] .nav-brand-logo {
+  transform-origin: right center;
+}
+
+/* ===== MOBILE VIEW FIX (max-width: 768px) ===== */
+@media (max-width: 768px) {
+  /* ১. ন্যাভবার লোগো ও ল্যাঙ্গুয়েজ সুইচারের ওভারল্যাপ ফিক্স */
+  .ug-nav-wrap {
+    gap: 8px;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  .ug-brand {
+    max-width: 52%;
+    overflow: hidden;
+  }
+
+  .nav-brand-logo {
+    transform: none !important;
+    height: 26px !important;
+    width: auto !important;
+    max-width: 100% !important;
+    object-fit: contain;
+  }
+
+  .mobile-nav-actions {
+    gap: 6px !important;
+    flex-shrink: 0;
+  }
+
+  .lang-btn {
+    padding: 5px 8px !important;
+    font-size: 12px !important;
+  }
+
+  .hamburger-btn {
+    padding: 5px 8px !important;
+  }
+
+  /* ২. হিরো স্লাইড: উপরে ছবি, নিচে লেখা (MedTrust স্টাইল) */
+  .ug-hero {
+    min-height: 460px !important;
+    height: auto !important;
+    background: #051124 !important;
+  }
+
+  .hero-slide {
+    background-size: 100% 210px !important;
+    background-position: top center !important;
+    background-repeat: no-repeat !important;
+    background-color: #051124 !important;
+    align-items: flex-start !important;
+    padding-top: 225px !important; /* ছবির নিচ থেকে লেখা শুরু হবে */
+    padding-bottom: 58px !important;
+  }
+
+  .slide-content {
+    padding: 0 18px !important;
+    max-width: 100% !important;
+  }
+
+  .slide-kicker {
+    font-size: 11px !important;
+    margin-bottom: 6px !important;
+    display: block;
+  }
+
+  .slide-content h1 {
+    font-size: 1.35rem !important;
+    line-height: 1.28 !important;
+    margin-bottom: 10px !important;
+  }
+
+  .slide-content p {
+    font-size: 0.88rem !important;
+    line-height: 1.5 !important;
+    margin-bottom: 16px !important;
+  }
+
+  .slide-link {
+    padding: 10px 16px !important;
+    font-size: 0.88rem !important;
+  }
+
+  /* ৩. স্লাইডারের তীর (Arrows) ছবির দুই পাশে নেওয়া */
+  .slider-controls {
+    top: 105px !important;
+    bottom: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    padding: 0 10px !important;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .slider-controls button {
+    pointer-events: auto;
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 50% !important;
+    background: rgba(5, 17, 36, 0.58) !important;
+    font-size: 16px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  /* ৪. নিচের ট্যাব ডটগুলো ছোট ও পরিষ্কার রাখা */
+  .hero-bottom-bar {
+    bottom: 14px !important;
+    left: 0 !important;
+    right: 0 !important;
+    padding: 0 14px !important;
+  }
+
+  .hero-slide-tabs {
+    justify-content: center !important;
+    gap: 6px !important;
+  }
+
+  .hero-tab-btn .tab-text {
+    display: none !important;
+  }
+
+  .hero-tab-btn .tab-bar {
+    width: 18px !important;
+    height: 4px !important;
+    border-radius: 4px !important;
+  }
+
+  .hero-tab-btn.active .tab-bar {
+    width: 30px !important;
+  }
+
+  /* ৫. হোয়াটসঅ্যাপ বাটন মোবাইলে একটু ছোট করা */
+  .whatsapp-float {
+    width: 48px !important;
+    height: 48px !important;
+    bottom: 16px !important;
+    right: 14px !important;
+  }
+
+  .whatsapp-float svg {
+    width: 26px !important;
+    height: 26px !important;
+  }
 }
