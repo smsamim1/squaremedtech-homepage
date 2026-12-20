@@ -7,6 +7,8 @@ const SIDEBAR_LABELS = {
   ru: { phone: 'ТЕЛЕФОН / WHATSAPP', email: 'ЭЛ. ПОЧТА', hours: 'ЧАСЫ РАБОТЫ' },
   ar: { phone: 'الهاتف / واتساب', email: 'البريد الإلكتروني', hours: 'ساعات العمل' },
   fr: { phone: 'TÉLÉPHONE / WHATSAPP', email: 'E-MAIL', hours: 'HORAIRES' },
+  hi: { phone: 'फ़ोन / व्हाट्सएप', email: 'ईमेल', hours: 'समय' },
+  id: { phone: 'TELEPON / WHATSAPP', email: 'EMAIL', hours: 'JAM KERJA' },
 };
 
 const ringStyle = {
@@ -126,8 +128,8 @@ export default function DivisionPage({ pageId, lang, dir, tFooter, logoSrc, onBa
           className="div-page-layout"
           style={{
             display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1fr) 300px',
-            gap: '48px',
+            
+            gridTemplateColumns: `minmax(0, 1fr) ${pageId === 'journal' ? '340px' : '300px'}`,gap: '48px',
             alignItems: 'start',
           }}
         >
@@ -270,7 +272,15 @@ export default function DivisionPage({ pageId, lang, dir, tFooter, logoSrc, onBa
             <img
               src={logoSrc}
               alt={content.title}
-              style={{ maxHeight: '30px', width: 'auto', objectFit: 'contain', display: 'block', marginBottom: '20px' }}
+              style={{
+                width: pageId === 'journal' ? '100%' : 'auto',
+                maxWidth: '100%',
+                height: 'auto',
+                maxHeight: pageId === 'journal' ? 'none' : '34px',
+                objectFit: 'contain',
+                display: 'block',
+                marginBottom: '22px',
+              }}
             />
 
             <div

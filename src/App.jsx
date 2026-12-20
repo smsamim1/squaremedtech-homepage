@@ -163,6 +163,8 @@ const CONTACT_LABELS = {
   ru: { phone: 'ТЕЛЕФОН / WHATSAPP', email: 'ЭЛ. ПОЧТА' },
   ar: { phone: 'الهاتف / واتساب', email: 'البريد الإلكتروني' },
   fr: { phone: 'TÉLÉPHONE / WHATSAPP', email: 'E-MAIL' },
+  hi: { phone: 'फ़ोन / व्हाट्सएप', email: 'ईमेल' },
+  id: { phone: 'TELEPON / WHATSAPP', email: 'EMAIL' },
 };
 
 const VALID_PAGES = ['medtrust', 'advisory', 'journal', 'greatsquare', 'edutrust'];
